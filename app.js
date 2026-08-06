@@ -1,383 +1,227 @@
-const STORAGE_KEY = "ref-activity-calendar-events";
+const STORAGE_KEY = "ref-activity-hub-v2";
+const LOG_KEY = "ref-activity-hub-log-v2";
 
-const categoryColors = {
-  "部门会议": "#286f9e",
-  "员工活动": "#1c8b83",
-  "培训分享": "#6e60aa",
-  "项目节点": "#e6843d",
-  "外部活动": "#b84646"
+const CATEGORIES = [
+  { name: "员工体验", color: "#e14d61", background: "rgba(225,77,97,.13)" },
+  { name: "学习发展", color: "#d98215", background: "rgba(217,130,21,.14)" },
+  { name: "健康关怀", color: "#16a36c", background: "rgba(22,163,108,.13)" },
+  { name: "可持续发展", color: "#0d968b", background: "rgba(13,150,139,.13)" },
+  { name: "社区公益", color: "#c64192", background: "rgba(198,65,146,.13)" },
+  { name: "项目节点", color: "#7257dc", background: "rgba(114,87,220,.13)" }
+];
+
+const CITIES = ["北京", "上海", "苏州", "深圳", "线上"];
+const CITY_CODES = { 北京: "BJ", 上海: "SH", 苏州: "SZ", 深圳: "SZX", 线上: "OL" };
+const TEAMS = [
+  "RE&F Leadership",
+  "Workplace Experience",
+  "Facilities Operations",
+  "Project Management",
+  "Sustainability",
+  "Other"
+];
+
+const TEAM_STYLES = {
+  "RE&F Leadership": { color: "#2563eb", background: "rgba(37,99,235,.14)" },
+  "Workplace Experience": { color: "#16a34a", background: "rgba(22,163,74,.14)" },
+  "Facilities Operations": { color: "#e08b13", background: "rgba(224,139,19,.15)" },
+  "Project Management": { color: "#7c3aed", background: "rgba(124,58,237,.14)" },
+  Sustainability: { color: "#0891b2", background: "rgba(8,145,178,.14)" },
+  Other: { color: "#6b7280", background: "rgba(107,114,128,.14)" }
 };
 
-function toDateInputValue(date) {
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return localDate.toISOString().slice(0, 10);
+const MONTH_NAMES = [
+  "一月", "二月", "三月", "四月", "五月", "六月",
+  "七月", "八月", "九月", "十月", "十一月", "十二月"
+];
+
+function dateValue(date) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
 }
 
-function relativeDate(days, monthOffset = 0) {
+function relativeDate(days) {
   const date = new Date();
   date.setHours(12, 0, 0, 0);
-  date.setMonth(date.getMonth() + monthOffset);
   date.setDate(date.getDate() + days);
-  return toDateInputValue(date);
+  return dateValue(date);
 }
 
-const sampleEvents = [
+const SAMPLE_ACTIVITIES = [
   {
     id: crypto.randomUUID(),
     title: "RE&F 月度业务回顾",
+    category: "项目节点",
+    cities: ["北京", "线上"],
     startDate: relativeDate(2),
     endDate: relativeDate(2),
-    category: "部门会议",
-    location: "北京 / Teams",
-    owner: "待确认",
-    audience: "RE&F Leadership Team",
-    description: "回顾月度重点工作、关键指标、风险及下月计划。",
+    time: "10:00-11:30",
+    location: "Teams / Beijing Hub",
+    team: "RE&F Leadership",
+    contact: "待确认",
+    capacity: "",
+    registration: "会议邀请",
+    link: "",
+    notes: "回顾关键指标、项目进度、风险及下月重点。",
     important: true
   },
   {
     id: crypto.randomUUID(),
     title: "办公空间安全培训",
+    category: "学习发展",
+    cities: ["上海"],
     startDate: relativeDate(5),
     endDate: relativeDate(5),
-    category: "培训分享",
-    location: "上海办公室",
-    owner: "待确认",
-    audience: "全体员工",
-    description: "办公空间安全与应急流程培训。",
+    time: "14:00-15:00",
+    location: "Shanghai Campus",
+    team: "Facilities Operations",
+    contact: "待确认",
+    capacity: "60",
+    registration: "报名链接",
+    link: "",
+    notes: "办公空间安全、应急响应与事故上报流程。",
     important: false
   },
   {
     id: crypto.randomUUID(),
-    title: "员工开放日",
-    startDate: relativeDate(11),
-    endDate: relativeDate(11),
-    category: "员工活动",
-    location: "苏州园区",
-    owner: "待确认",
-    audience: "全体 RE&F",
-    description: "跨团队交流与项目成果展示。",
+    title: "RE&F 员工开放日",
+    category: "员工体验",
+    cities: ["苏州"],
+    startDate: relativeDate(10),
+    endDate: relativeDate(10),
+    time: "13:30-16:30",
+    location: "Suzhou Campus",
+    team: "Workplace Experience",
+    contact: "待确认",
+    capacity: "120",
+    registration: "现场参与",
+    link: "",
+    notes: "跨团队交流、项目成果展示和办公体验活动。",
     important: false
   },
   {
     id: crypto.randomUUID(),
-    title: "新办公区交付节点",
-    startDate: relativeDate(18),
-    endDate: relativeDate(18),
+    title: "新办公区阶段性交付",
     category: "项目节点",
-    location: "深圳办公室",
-    owner: "待确认",
-    audience: "项目团队与管理层",
-    description: "新办公区阶段性交付及现场验收。",
+    cities: ["深圳"],
+    startDate: relativeDate(17),
+    endDate: relativeDate(18),
+    time: "09:30-17:00",
+    location: "Shenzhen New Office",
+    team: "Project Management",
+    contact: "待确认",
+    capacity: "",
+    registration: "会议邀请",
+    link: "",
+    notes: "现场验收、问题记录及交付确认。",
     important: true
+  },
+  {
+    id: crypto.randomUUID(),
+    title: "绿色办公倡议分享",
+    category: "可持续发展",
+    cities: ["线上"],
+    startDate: relativeDate(24),
+    endDate: relativeDate(24),
+    time: "12:00-13:00",
+    location: "Teams",
+    team: "Sustainability",
+    contact: "待确认",
+    capacity: "",
+    registration: "Teams Channel",
+    link: "",
+    notes: "分享节能、减废和员工参与计划。",
+    important: false
   }
 ];
 
-let events = loadEvents();
-let currentMonth = new Date();
-currentMonth.setDate(1);
-currentMonth.setHours(12, 0, 0, 0);
-let activeView = "calendar";
+let activities = loadJson(STORAGE_KEY, SAMPLE_ACTIVITIES);
+let logs = loadJson(LOG_KEY, []);
+let currentDate = new Date();
+currentDate.setHours(12, 0, 0, 0);
+let weekStart = getWeekStart(currentDate);
+let currentView = "month";
 
 const elements = {
-  monthTitle: document.querySelector("#monthTitle"),
+  periodTitle: document.querySelector("#periodTitle"),
   calendarGrid: document.querySelector("#calendarGrid"),
-  calendarView: document.querySelector("#calendarView"),
+  weekHeader: document.querySelector("#weekHeader"),
+  weekGrid: document.querySelector("#weekGrid"),
+  listBody: document.querySelector("#listBody"),
+  monthView: document.querySelector("#monthView"),
+  weekView: document.querySelector("#weekView"),
   listView: document.querySelector("#listView"),
-  upcomingList: document.querySelector("#upcomingList"),
-  searchInput: document.querySelector("#searchInput"),
   categoryFilter: document.querySelector("#categoryFilter"),
-  locationFilter: document.querySelector("#locationFilter"),
-  importantFilter: document.querySelector("#importantFilter"),
-  eventDialog: document.querySelector("#eventDialog"),
-  eventForm: document.querySelector("#eventForm"),
-  dialogTitle: document.querySelector("#dialogTitle"),
-  deleteButton: document.querySelector("#deleteButton"),
+  cityFilter: document.querySelector("#cityFilter"),
+  teamFilter: document.querySelector("#teamFilter"),
+  searchInput: document.querySelector("#searchInput"),
+  activeFilters: document.querySelector("#activeFilters"),
+  statsBar: document.querySelector("#statsBar"),
+  legendBar: document.querySelector("#legendBar"),
+  editMode: document.querySelector("#editMode"),
+  addButton: document.querySelector("#addButton"),
+  activityDialog: document.querySelector("#activityDialog"),
+  activityForm: document.querySelector("#activityForm"),
+  formTitle: document.querySelector("#formTitle"),
   formError: document.querySelector("#formError"),
+  deleteButton: document.querySelector("#deleteButton"),
+  detailDialog: document.querySelector("#detailDialog"),
+  detailContent: document.querySelector("#detailContent"),
+  logDialog: document.querySelector("#logDialog"),
+  logContent: document.querySelector("#logContent"),
   importInput: document.querySelector("#importInput")
 };
 
-function loadEvents() {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (!stored) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleEvents));
-    return sampleEvents;
-  }
-
+function loadJson(key, fallback) {
   try {
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : sampleEvents;
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : structuredClone(fallback);
   } catch {
-    return sampleEvents;
+    return structuredClone(fallback);
   }
 }
 
-function saveEvents() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
+  localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+}
+
+function logChange(action, title) {
+  logs.unshift({
+    timestamp: new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date()),
+    action,
+    title
+  });
+  logs = logs.slice(0, 200);
 }
 
 function parseDate(value) {
   return new Date(`${value}T12:00:00`);
 }
 
-function formatDate(value, options = { month: "short", day: "numeric" }) {
-  return new Intl.DateTimeFormat("zh-CN", options).format(parseDate(value));
+function getWeekStart(date) {
+  const start = new Date(date);
+  start.setDate(start.getDate() - start.getDay());
+  start.setHours(12, 0, 0, 0);
+  return start;
 }
 
-function eventOverlapsDate(event, date) {
-  const target = toDateInputValue(date);
-  return event.startDate <= target && event.endDate >= target;
+function getCategory(name) {
+  return CATEGORIES.find((category) => category.name === name) || CATEGORIES.at(-1);
 }
 
-function getFilteredEvents() {
-  const query = elements.searchInput.value.trim().toLowerCase();
-  const category = elements.categoryFilter.value;
-  const location = elements.locationFilter.value;
-  const importantOnly = elements.importantFilter.checked;
-
-  return events.filter((event) => {
-    const searchable = [
-      event.title,
-      event.location,
-      event.owner,
-      event.audience,
-      event.description
-    ].join(" ").toLowerCase();
-
-    return (!query || searchable.includes(query))
-      && (!category || event.category === category)
-      && (!location || event.location === location)
-      && (!importantOnly || event.important);
-  });
-}
-
-function renderFilters() {
-  const selectedCategory = elements.categoryFilter.value;
-  const selectedLocation = elements.locationFilter.value;
-  const categories = [...new Set(events.map((event) => event.category))].sort();
-  const locations = [...new Set(events.map((event) => event.location))].sort();
-
-  elements.categoryFilter.innerHTML = '<option value="">全部类型</option>';
-  elements.locationFilter.innerHTML = '<option value="">全部地点</option>';
-
-  categories.forEach((category) => {
-    elements.categoryFilter.add(new Option(category, category));
-  });
-  locations.forEach((location) => {
-    elements.locationFilter.add(new Option(location, location));
-  });
-
-  elements.categoryFilter.value = categories.includes(selectedCategory) ? selectedCategory : "";
-  elements.locationFilter.value = locations.includes(selectedLocation) ? selectedLocation : "";
-}
-
-function renderSummary() {
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-  const weekEnd = new Date(today);
-  weekEnd.setDate(weekEnd.getDate() + 7);
-  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1, 12);
-  const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 12);
-
-  document.querySelector("#monthCount").textContent = events.filter((event) =>
-    parseDate(event.endDate) >= monthStart && parseDate(event.startDate) <= monthEnd
-  ).length;
-  document.querySelector("#weekCount").textContent = events.filter((event) =>
-    parseDate(event.endDate) >= today && parseDate(event.startDate) <= weekEnd
-  ).length;
-  document.querySelector("#importantCount").textContent =
-    events.filter((event) => event.important).length;
-  document.querySelector("#locationCount").textContent =
-    new Set(events.map((event) => event.location)).size;
-}
-
-function createEventChip(event) {
-  const chip = document.createElement("div");
-  chip.className = `event-chip${event.important ? " important" : ""}`;
-  chip.style.borderLeftColor = categoryColors[event.category] || "#286f9e";
-  chip.textContent = event.title;
-  return chip;
-}
-
-function renderCalendar() {
-  elements.monthTitle.textContent = new Intl.DateTimeFormat("zh-CN", {
-    year: "numeric",
-    month: "long"
-  }).format(currentMonth);
-
-  const firstDay = new Date(currentMonth);
-  const mondayOffset = (firstDay.getDay() + 6) % 7;
-  const gridStart = new Date(firstDay);
-  gridStart.setDate(firstDay.getDate() - mondayOffset);
-  const filteredEvents = getFilteredEvents();
-  const todayValue = toDateInputValue(new Date());
-
-  elements.calendarGrid.innerHTML = "";
-
-  for (let index = 0; index < 42; index += 1) {
-    const date = new Date(gridStart);
-    date.setDate(gridStart.getDate() + index);
-    const dateValue = toDateInputValue(date);
-    const dayEvents = filteredEvents
-      .filter((event) => eventOverlapsDate(event, date))
-      .sort((a, b) => a.startDate.localeCompare(b.startDate));
-
-    const dayButton = document.createElement("button");
-    dayButton.type = "button";
-    dayButton.className = "calendar-day";
-    if (date.getMonth() !== currentMonth.getMonth()) dayButton.classList.add("outside");
-    if (dateValue === todayValue) dayButton.classList.add("today");
-    dayButton.dataset.date = dateValue;
-
-    const dayNumber = document.createElement("span");
-    dayNumber.className = "day-number";
-    dayNumber.textContent = date.getDate();
-    dayButton.append(dayNumber);
-
-    dayEvents.slice(0, 3).forEach((event) => {
-      const chip = createEventChip(event);
-      chip.addEventListener("click", (clickEvent) => {
-        clickEvent.stopPropagation();
-        openEventDialog(event);
-      });
-      dayButton.append(chip);
-    });
-
-    if (dayEvents.length > 3) {
-      const more = document.createElement("span");
-      more.className = "more-events";
-      more.textContent = `还有 ${dayEvents.length - 3} 项`;
-      dayButton.append(more);
-    }
-
-    dayButton.addEventListener("click", () => openEventDialog(null, dateValue));
-    elements.calendarGrid.append(dayButton);
-  }
-}
-
-function createEventCard(event, className) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-
-  const badge = document.createElement("div");
-  badge.className = "date-badge";
-  badge.innerHTML = `<strong>${parseDate(event.startDate).getDate()}</strong><span>${formatDate(event.startDate, { month: "short" })}</span>`;
-
-  const copy = document.createElement("div");
-  copy.className = "event-copy";
-  const dateRange = event.startDate === event.endDate
-    ? formatDate(event.startDate, { year: "numeric", month: "long", day: "numeric" })
-    : `${formatDate(event.startDate)} - ${formatDate(event.endDate)}`;
-  copy.innerHTML = `
-    <strong>${escapeHtml(event.title)}${event.important ? " ★" : ""}</strong>
-    <span>${escapeHtml(dateRange)} · ${escapeHtml(event.location)}</span>
-    <small>${escapeHtml(event.owner || "负责人待确认")}</small>
-    <span class="tag">${escapeHtml(event.category)}</span>
-  `;
-
-  button.append(badge, copy);
-  button.addEventListener("click", () => openEventDialog(event));
-  return button;
-}
-
-function renderList() {
-  const monthStart = toDateInputValue(currentMonth);
-  const monthEndDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0, 12);
-  const monthEnd = toDateInputValue(monthEndDate);
-  const monthEvents = getFilteredEvents()
-    .filter((event) => event.endDate >= monthStart && event.startDate <= monthEnd)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-
-  elements.listView.innerHTML = "";
-  if (!monthEvents.length) {
-    elements.listView.innerHTML = '<div class="empty-state">当前月份没有符合条件的活动</div>';
-    return;
-  }
-
-  monthEvents.forEach((event) => {
-    elements.listView.append(createEventCard(event, "list-item"));
-  });
-}
-
-function renderUpcoming() {
-  const today = toDateInputValue(new Date());
-  const upcoming = getFilteredEvents()
-    .filter((event) => event.endDate >= today)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate))
-    .slice(0, 6);
-
-  elements.upcomingList.innerHTML = "";
-  if (!upcoming.length) {
-    elements.upcomingList.innerHTML = '<div class="empty-state">暂无近期活动</div>';
-    return;
-  }
-
-  upcoming.forEach((event) => {
-    elements.upcomingList.append(createEventCard(event, "upcoming-item"));
-  });
-}
-
-function render() {
-  renderFilters();
-  renderSummary();
-  renderCalendar();
-  renderList();
-  renderUpcoming();
-}
-
-function openEventDialog(event, dateValue = toDateInputValue(new Date())) {
-  elements.eventForm.reset();
-  elements.formError.textContent = "";
-
-  document.querySelector("#eventId").value = event?.id || "";
-  document.querySelector("#eventTitle").value = event?.title || "";
-  document.querySelector("#startDate").value = event?.startDate || dateValue;
-  document.querySelector("#endDate").value = event?.endDate || dateValue;
-  document.querySelector("#eventCategory").value = event?.category || "部门会议";
-  document.querySelector("#eventLocation").value = event?.location || "";
-  document.querySelector("#eventOwner").value = event?.owner || "";
-  document.querySelector("#eventAudience").value = event?.audience || "";
-  document.querySelector("#eventDescription").value = event?.description || "";
-  document.querySelector("#eventImportant").checked = event?.important || false;
-
-  elements.dialogTitle.textContent = event ? "编辑活动" : "新建活动";
-  elements.deleteButton.classList.toggle("hidden", !event);
-  elements.eventDialog.showModal();
-}
-
-function closeEventDialog() {
-  elements.eventDialog.close();
-}
-
-function readFormEvent() {
-  return {
-    id: document.querySelector("#eventId").value || crypto.randomUUID(),
-    title: document.querySelector("#eventTitle").value.trim(),
-    startDate: document.querySelector("#startDate").value,
-    endDate: document.querySelector("#endDate").value,
-    category: document.querySelector("#eventCategory").value,
-    location: document.querySelector("#eventLocation").value.trim(),
-    owner: document.querySelector("#eventOwner").value.trim(),
-    audience: document.querySelector("#eventAudience").value.trim(),
-    description: document.querySelector("#eventDescription").value.trim(),
-    important: document.querySelector("#eventImportant").checked
-  };
-}
-
-function validateImportedEvents(value) {
-  if (!Array.isArray(value)) return false;
-  return value.every((event) =>
-    event
-    && typeof event.title === "string"
-    && /^\d{4}-\d{2}-\d{2}$/.test(event.startDate)
-    && /^\d{4}-\d{2}-\d{2}$/.test(event.endDate)
-    && typeof event.category === "string"
-    && typeof event.location === "string"
-  );
+function getTeamStyle(team) {
+  return TEAM_STYLES[team] || TEAM_STYLES.Other;
 }
 
 function escapeHtml(value) {
-  return String(value)
+  return String(value || "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -385,76 +229,439 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-elements.eventForm.addEventListener("submit", (submitEvent) => {
-  submitEvent.preventDefault();
-  const event = readFormEvent();
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
 
-  if (event.endDate < event.startDate) {
+function formatDate(value, options = { month: "short", day: "numeric" }) {
+  return new Intl.DateTimeFormat("zh-CN", options).format(parseDate(value));
+}
+
+function activityCovers(activity, targetDate) {
+  const target = dateValue(targetDate);
+  return activity.startDate <= target && activity.endDate >= target;
+}
+
+function filteredActivities() {
+  const category = elements.categoryFilter.value;
+  const city = elements.cityFilter.value;
+  const team = elements.teamFilter.value;
+  const query = elements.searchInput.value.trim().toLowerCase();
+
+  return activities.filter((activity) => {
+    const searchable = [
+      activity.title,
+      activity.location,
+      activity.team,
+      activity.contact,
+      activity.notes,
+      ...(activity.cities || [])
+    ].join(" ").toLowerCase();
+
+    return (!category || activity.category === category)
+      && (!city || activity.cities.includes(city))
+      && (!team || activity.team === team)
+      && (!query || searchable.includes(query));
+  });
+}
+
+function setupOptions() {
+  CATEGORIES.forEach(({ name }) => {
+    elements.categoryFilter.add(new Option(name, name));
+    document.querySelector("#activityCategory").add(new Option(name, name));
+  });
+  CITIES.forEach((city) => {
+    elements.cityFilter.add(new Option(city, city));
+    document.querySelector("#activityCities").add(new Option(city, city));
+  });
+  TEAMS.forEach((team) => {
+    elements.teamFilter.add(new Option(team, team));
+    document.querySelector("#activityTeam").add(new Option(team, team));
+  });
+}
+
+function renderActiveFilters() {
+  const values = [
+    elements.categoryFilter.value,
+    elements.cityFilter.value,
+    elements.teamFilter.value,
+    elements.searchInput.value.trim() && `搜索：${elements.searchInput.value.trim()}`
+  ].filter(Boolean);
+  elements.activeFilters.innerHTML = values
+    .map((value) => `<span class="active-filter">${escapeHtml(value)}</span>`)
+    .join("");
+}
+
+function renderStats() {
+  const visible = filteredActivities();
+  const important = visible.filter((activity) => activity.important).length;
+  const cities = new Set(visible.flatMap((activity) => activity.cities));
+  elements.statsBar.innerHTML = `
+    <span>共 <strong>${visible.length}</strong> 项活动</span>
+    <span>重点活动 <strong>${important}</strong> 项</span>
+    <span>覆盖 <strong>${cities.size}</strong> 个地点</span>
+  `;
+}
+
+function renderLegend() {
+  const teams = TEAMS.map((team) => {
+    const style = getTeamStyle(team);
+    return `<span class="legend-chip"><i class="legend-dot" style="background:${style.color}"></i>${escapeHtml(team)}</span>`;
+  }).join("");
+  const cities = CITIES.map((city) =>
+    `<span class="legend-chip"><strong>[${CITY_CODES[city]}]</strong> ${city}</span>`
+  ).join("");
+  elements.legendBar.innerHTML = `
+    <span class="legend-title">负责团队</span>${teams}
+    <span class="legend-title">地点代码</span>${cities}
+  `;
+}
+
+function createEventButton(activity, className = "event-pill") {
+  const button = document.createElement("button");
+  const style = getTeamStyle(activity.team);
+  const cityCode = activity.cities.length > 1
+    ? "MULTI"
+    : CITY_CODES[activity.cities[0]] || "LOC";
+  button.type = "button";
+  button.className = `${className}${activity.important ? " important" : ""}`;
+  button.style.color = style.color;
+  button.style.background = style.background;
+  button.style.borderLeftColor = style.color;
+  button.textContent = `[${cityCode}] ${activity.title}`;
+  button.title = `${activity.title}\n${activity.team}\n${activity.cities.join("、")}`;
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    showDetail(activity.id);
+  });
+  return button;
+}
+
+function renderMonth() {
+  elements.periodTitle.textContent = `${currentDate.getFullYear()}年 ${MONTH_NAMES[currentDate.getMonth()]}`;
+  const first = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1, 12);
+  const gridStart = new Date(first);
+  gridStart.setDate(first.getDate() - first.getDay());
+  const visible = filteredActivities();
+  const today = dateValue(new Date());
+  elements.calendarGrid.innerHTML = "";
+
+  for (let index = 0; index < 42; index += 1) {
+    const date = new Date(gridStart);
+    date.setDate(gridStart.getDate() + index);
+    const day = document.createElement("div");
+    day.className = "calendar-day";
+    if (date.getMonth() !== currentDate.getMonth()) day.classList.add("outside");
+    if ([0, 6].includes(date.getDay())) day.classList.add("weekend");
+    if (dateValue(date) === today) day.classList.add("today");
+
+    const number = document.createElement("span");
+    number.className = "day-number";
+    number.textContent = date.getDate();
+    day.append(number);
+
+    const dayActivities = visible
+      .filter((activity) => activityCovers(activity, date))
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    dayActivities.slice(0, 3).forEach((activity) => day.append(createEventButton(activity)));
+
+    if (dayActivities.length > 3) {
+      const more = document.createElement("span");
+      more.className = "more-label";
+      more.textContent = `+${dayActivities.length - 3} 项`;
+      day.append(more);
+    }
+
+    day.addEventListener("click", () => {
+      if (elements.editMode.checked) openActivityForm(null, dateValue(date));
+    });
+    elements.calendarGrid.append(day);
+  }
+}
+
+function renderWeek() {
+  const end = new Date(weekStart);
+  end.setDate(end.getDate() + 6);
+  elements.periodTitle.textContent =
+    `${formatDate(dateValue(weekStart), { month: "short", day: "numeric" })} - `
+    + `${formatDate(dateValue(end), { month: "short", day: "numeric", year: "numeric" })}`;
+  const visible = filteredActivities();
+  const today = dateValue(new Date());
+  elements.weekHeader.innerHTML = "";
+  elements.weekGrid.innerHTML = "";
+
+  for (let index = 0; index < 7; index += 1) {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    const heading = document.createElement("div");
+    heading.className = `week-heading${dateValue(date) === today ? " today" : ""}`;
+    heading.innerHTML = `<span>${["周日", "周一", "周二", "周三", "周四", "周五", "周六"][index]}</span><strong>${date.getDate()}</strong>`;
+    elements.weekHeader.append(heading);
+
+    const column = document.createElement("div");
+    column.className = "week-column";
+    visible.filter((activity) => activityCovers(activity, date)).forEach((activity) => {
+      const button = createEventButton(activity, "week-event");
+      button.innerHTML = `${escapeHtml(button.textContent)}`
+        + `<span>${escapeHtml(activity.time || "时间待确认")} · ${escapeHtml(activity.location || "场地待确认")}</span>`;
+      column.append(button);
+    });
+    column.addEventListener("click", () => {
+      if (elements.editMode.checked) openActivityForm(null, dateValue(date));
+    });
+    elements.weekGrid.append(column);
+  }
+}
+
+function renderList() {
+  const visible = filteredActivities()
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  elements.listBody.innerHTML = "";
+
+  if (!visible.length) {
+    elements.listBody.innerHTML = '<tr><td colspan="7" class="empty-state">没有符合条件的活动</td></tr>';
+    return;
+  }
+
+  visible.forEach((activity) => {
+    const category = getCategory(activity.category);
+    const row = document.createElement("tr");
+    const range = activity.startDate === activity.endDate
+      ? formatDate(activity.startDate, { year: "numeric", month: "short", day: "numeric" })
+      : `${formatDate(activity.startDate)} - ${formatDate(activity.endDate)}`;
+    row.innerHTML = `
+      <td><strong>${escapeHtml(activity.title)}${activity.important ? " ★" : ""}</strong></td>
+      <td><span class="category-badge" style="color:${category.color};background:${category.background}">${escapeHtml(activity.category)}</span></td>
+      <td>${escapeHtml(range)}</td>
+      <td>${escapeHtml(activity.time || "—")}</td>
+      <td>${activity.cities.map((city) => `<span class="city-badge">${escapeHtml(city)}</span>`).join("")}</td>
+      <td>${escapeHtml(activity.location || "—")}</td>
+      <td>${escapeHtml(activity.team)}</td>
+    `;
+    row.addEventListener("click", () => showDetail(activity.id));
+    elements.listBody.append(row);
+  });
+}
+
+function render() {
+  renderActiveFilters();
+  renderStats();
+  renderLegend();
+  renderMonth();
+  renderWeek();
+  renderList();
+  elements.addButton.classList.toggle("hidden", !elements.editMode.checked);
+}
+
+function setView(view) {
+  currentView = view;
+  elements.monthView.classList.toggle("hidden", view !== "month");
+  elements.weekView.classList.toggle("hidden", view !== "week");
+  elements.listView.classList.toggle("hidden", view !== "list");
+  document.querySelectorAll(".view-button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+  if (view === "month") renderMonth();
+  if (view === "week") renderWeek();
+  if (view === "list") {
+    elements.periodTitle.textContent = "全部活动";
+    renderList();
+  }
+}
+
+function changePeriod(direction) {
+  if (currentView === "month") {
+    currentDate.setMonth(currentDate.getMonth() + direction);
+  } else if (currentView === "week") {
+    weekStart.setDate(weekStart.getDate() + direction * 7);
+  }
+  render();
+  setView(currentView);
+}
+
+function openActivityForm(activity, selectedDate = dateValue(new Date())) {
+  if (!elements.editMode.checked) return;
+  elements.activityForm.reset();
+  elements.formError.textContent = "";
+  document.querySelector("#activityId").value = activity?.id || "";
+  document.querySelector("#activityTitle").value = activity?.title || "";
+  document.querySelector("#activityCategory").value = activity?.category || CATEGORIES[0].name;
+  document.querySelector("#activityTeam").value = activity?.team || TEAMS[0];
+  document.querySelector("#activityStart").value = activity?.startDate || selectedDate;
+  document.querySelector("#activityEnd").value = activity?.endDate || selectedDate;
+  document.querySelector("#activityTime").value = activity?.time || "";
+  document.querySelector("#activityLocation").value = activity?.location || "";
+  document.querySelector("#activityContact").value = activity?.contact || "";
+  document.querySelector("#activityCapacity").value = activity?.capacity || "";
+  document.querySelector("#activityRegistration").value = activity?.registration || "";
+  document.querySelector("#activityLink").value = activity?.link || "";
+  document.querySelector("#activityNotes").value = activity?.notes || "";
+  document.querySelector("#activityImportant").checked = Boolean(activity?.important);
+  [...document.querySelector("#activityCities").options].forEach((option) => {
+    option.selected = activity ? activity.cities.includes(option.value) : option.value === CITIES[0];
+  });
+  elements.formTitle.textContent = activity ? "编辑活动" : "新建活动";
+  elements.deleteButton.classList.toggle("hidden", !activity);
+  elements.activityDialog.showModal();
+}
+
+function readActivityForm() {
+  return {
+    id: document.querySelector("#activityId").value || crypto.randomUUID(),
+    title: document.querySelector("#activityTitle").value.trim(),
+    category: document.querySelector("#activityCategory").value,
+    team: document.querySelector("#activityTeam").value,
+    startDate: document.querySelector("#activityStart").value,
+    endDate: document.querySelector("#activityEnd").value,
+    time: document.querySelector("#activityTime").value.trim(),
+    location: document.querySelector("#activityLocation").value.trim(),
+    cities: [...document.querySelector("#activityCities").selectedOptions].map((option) => option.value),
+    contact: document.querySelector("#activityContact").value.trim(),
+    capacity: document.querySelector("#activityCapacity").value,
+    registration: document.querySelector("#activityRegistration").value,
+    link: document.querySelector("#activityLink").value.trim(),
+    notes: document.querySelector("#activityNotes").value.trim(),
+    important: document.querySelector("#activityImportant").checked
+  };
+}
+
+function showDetail(id) {
+  const activity = activities.find((item) => item.id === id);
+  if (!activity) return;
+  const category = getCategory(activity.category);
+  const dateRange = activity.startDate === activity.endDate
+    ? formatDate(activity.startDate, { year: "numeric", month: "long", day: "numeric" })
+    : `${formatDate(activity.startDate)} - ${formatDate(activity.endDate)}`;
+  const registrationUrl = safeExternalUrl(activity.link);
+  elements.detailContent.innerHTML = `
+    <div class="detail-accent" style="background:${category.color}"></div>
+    <div class="modal-header">
+      <div>
+        <span class="category-badge" style="color:${category.color};background:${category.background}">${escapeHtml(activity.category)}</span>
+        <h2>${escapeHtml(activity.title)}${activity.important ? " ★" : ""}</h2>
+      </div>
+      <button class="close-button" data-close="detailDialog" type="button">×</button>
+    </div>
+    <div class="detail-meta">
+      <span>◷ ${escapeHtml(dateRange)} ${escapeHtml(activity.time || "")}</span>
+      <span>⌖ ${escapeHtml(activity.cities.join("、"))} ${escapeHtml(activity.location || "")}</span>
+      <span>◎ ${escapeHtml(activity.team)}</span>
+    </div>
+    <div class="detail-section"><h3>活动说明</h3><p>${escapeHtml(activity.notes || "暂无说明")}</p></div>
+    <div class="detail-section"><h3>参与信息</h3><p>联系人：${escapeHtml(activity.contact || "待确认")}<br>人数：${escapeHtml(activity.capacity || "不限")}<br>参与方式：${escapeHtml(activity.registration || "待确认")}</p></div>
+    ${registrationUrl ? `<div class="detail-section"><h3>报名链接</h3><p><a href="${escapeHtml(registrationUrl)}" target="_blank" rel="noopener">打开报名页面</a></p></div>` : ""}
+    <div class="detail-actions">
+      ${elements.editMode.checked ? '<button id="detailEditButton" class="secondary-button" type="button">编辑</button><button id="detailDuplicateButton" class="secondary-button" type="button">复制活动</button>' : ""}
+    </div>
+  `;
+  elements.detailContent.querySelector("[data-close]").addEventListener("click", () => elements.detailDialog.close());
+  elements.detailContent.querySelector("#detailEditButton")?.addEventListener("click", () => {
+    elements.detailDialog.close();
+    openActivityForm(activity);
+  });
+  elements.detailContent.querySelector("#detailDuplicateButton")?.addEventListener("click", () => {
+    const duplicate = { ...activity, id: "", title: `${activity.title} - 副本` };
+    elements.detailDialog.close();
+    openActivityForm(duplicate);
+  });
+  elements.detailDialog.showModal();
+}
+
+function renderLog() {
+  elements.logContent.innerHTML = logs.length
+    ? logs.map((entry) => `
+      <div class="log-entry">
+        <span>${escapeHtml(entry.timestamp)}</span>
+        <strong>${escapeHtml(entry.action)}</strong>
+        <span>${escapeHtml(entry.title)}</span>
+      </div>
+    `).join("")
+    : '<div class="empty-state">暂无变更记录</div>';
+}
+
+function validateImport(value) {
+  return Array.isArray(value) && value.every((activity) =>
+    activity
+    && typeof activity.title === "string"
+    && typeof activity.category === "string"
+    && Array.isArray(activity.cities)
+    && /^\d{4}-\d{2}-\d{2}$/.test(activity.startDate)
+    && /^\d{4}-\d{2}-\d{2}$/.test(activity.endDate)
+  );
+}
+
+elements.activityForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const activity = readActivityForm();
+  if (!activity.cities.length) {
+    elements.formError.textContent = "请至少选择一个地点。";
+    return;
+  }
+  if (activity.endDate < activity.startDate) {
     elements.formError.textContent = "结束日期不能早于开始日期。";
     return;
   }
 
-  const existingIndex = events.findIndex((item) => item.id === event.id);
-  if (existingIndex >= 0) {
-    events[existingIndex] = event;
-  } else {
-    events.push(event);
-  }
-
-  saveEvents();
-  closeEventDialog();
+  const index = activities.findIndex((item) => item.id === activity.id);
+  const action = index >= 0 ? "更新" : "新增";
+  if (index >= 0) activities[index] = activity;
+  else activities.push(activity);
+  logChange(action, activity.title);
+  save();
+  elements.activityDialog.close();
   render();
+  setView(currentView);
 });
 
 elements.deleteButton.addEventListener("click", () => {
-  const id = document.querySelector("#eventId").value;
-  if (!id || !window.confirm("确定删除这个活动吗？")) return;
-  events = events.filter((event) => event.id !== id);
-  saveEvents();
-  closeEventDialog();
+  const id = document.querySelector("#activityId").value;
+  const activity = activities.find((item) => item.id === id);
+  if (!activity || !window.confirm(`确定删除“${activity.title}”吗？`)) return;
+  activities = activities.filter((item) => item.id !== id);
+  logChange("删除", activity.title);
+  save();
+  elements.activityDialog.close();
   render();
+  setView(currentView);
 });
 
-document.querySelector("#addButton").addEventListener("click", () => openEventDialog());
-document.querySelector("#closeDialog").addEventListener("click", closeEventDialog);
-document.querySelector("#cancelButton").addEventListener("click", closeEventDialog);
-
-document.querySelector("#previousMonth").addEventListener("click", () => {
-  currentMonth.setMonth(currentMonth.getMonth() - 1);
-  render();
+document.querySelectorAll("[data-close]").forEach((button) => {
+  button.addEventListener("click", () => document.querySelector(`#${button.dataset.close}`).close());
 });
 
-document.querySelector("#nextMonth").addEventListener("click", () => {
-  currentMonth.setMonth(currentMonth.getMonth() + 1);
-  render();
-});
-
+document.querySelector("#previousButton").addEventListener("click", () => changePeriod(-1));
+document.querySelector("#nextButton").addEventListener("click", () => changePeriod(1));
 document.querySelector("#todayButton").addEventListener("click", () => {
-  currentMonth = new Date();
-  currentMonth.setDate(1);
-  currentMonth.setHours(12, 0, 0, 0);
+  currentDate = new Date();
+  currentDate.setHours(12, 0, 0, 0);
+  weekStart = getWeekStart(currentDate);
   render();
+  setView(currentView);
 });
-
-[elements.searchInput, elements.categoryFilter, elements.locationFilter, elements.importantFilter]
-  .forEach((element) => element.addEventListener("input", render));
-
+elements.addButton.addEventListener("click", () => openActivityForm());
+elements.editMode.addEventListener("change", () => {
+  render();
+  setView(currentView);
+});
 document.querySelectorAll(".view-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    activeView = button.dataset.view;
-    document.querySelectorAll(".view-button").forEach((item) => {
-      item.classList.toggle("active", item === button);
-    });
-    elements.calendarView.classList.toggle("hidden", activeView !== "calendar");
-    elements.listView.classList.toggle("hidden", activeView !== "list");
-  });
+  button.addEventListener("click", () => setView(button.dataset.view));
 });
+[elements.categoryFilter, elements.cityFilter, elements.teamFilter, elements.searchInput]
+  .forEach((element) => element.addEventListener("input", () => {
+    render();
+    setView(currentView);
+  }));
 
 document.querySelector("#exportButton").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(events, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(activities, null, 2)], { type: "application/json" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `ref-activity-calendar-${toDateInputValue(new Date())}.json`;
+  link.download = `ref-activity-hub-${dateValue(new Date())}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
 });
@@ -462,26 +669,19 @@ document.querySelector("#exportButton").addEventListener("click", () => {
 elements.importInput.addEventListener("change", async () => {
   const [file] = elements.importInput.files;
   if (!file) return;
-
   try {
     const imported = JSON.parse(await file.text());
-    if (!validateImportedEvents(imported)) {
-      throw new Error("文件中的活动数据格式不正确。");
-    }
-    events = imported.map((event) => ({
-      id: event.id || crypto.randomUUID(),
-      title: event.title,
-      startDate: event.startDate,
-      endDate: event.endDate,
-      category: event.category,
-      location: event.location,
-      owner: event.owner || "",
-      audience: event.audience || "",
-      description: event.description || "",
-      important: Boolean(event.important)
+    if (!validateImport(imported)) throw new Error("数据格式不符合活动日历要求");
+    activities = imported.map((activity) => ({
+      ...activity,
+      id: activity.id || crypto.randomUUID(),
+      team: activity.team || "Other",
+      important: Boolean(activity.important)
     }));
-    saveEvents();
+    logChange("导入", `${activities.length} 项活动`);
+    save();
     render();
+    setView(currentView);
   } catch (error) {
     window.alert(`导入失败：${error.message}`);
   } finally {
@@ -489,4 +689,12 @@ elements.importInput.addEventListener("change", async () => {
   }
 });
 
+document.querySelector("#logButton").addEventListener("click", () => {
+  renderLog();
+  elements.logDialog.showModal();
+});
+
+setupOptions();
+save();
 render();
+setView("month");
