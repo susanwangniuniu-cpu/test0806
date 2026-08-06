@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RE&F 活动日历</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">REAL ESTATE & FACILITIES</p>
+      <h1>RE&amp;F 活动日历</h1>
+      <p class="hero-copy">集中呈现部门活动、关键节点与重要安排，让信息共享更直观。</p>
+    </div>
+    <div class="hero-actions">
+      <button id="todayButton" class="button secondary" type="button">回到今天</button>
+      <button id="addButton" class="button primary" type="button">+ 新建活动</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="summary-grid" aria-label="活动概览">
+      <article class="summary-card">
+        <span>本月活动</span>
+        <strong id="monthCount">0</strong>
+      </article>
+      <article class="summary-card">
+        <span>未来 7 天</span>
+        <strong id="weekCount">0</strong>
+      </article>
+      <article class="summary-card">
+        <span>重要活动</span>
+        <strong id="importantCount">0</strong>
+      </article>
+      <article class="summary-card">
+        <span>覆盖地点</span>
+        <strong id="locationCount">0</strong>
+      </article>
+    </section>
+
+    <section class="toolbar panel">
+      <label class="search-field">
+        <span class="sr-only">搜索活动</span>
+        <input id="searchInput" type="search" placeholder="搜索活动、地点或负责人">
+      </label>
+      <label>
+        <span>活动类型</span>
+        <select id="categoryFilter">
+          <option value="">全部类型</option>
+        </select>
+      </label>
+      <label>
+        <span>地点</span>
+        <select id="locationFilter">
+          <option value="">全部地点</option>
+        </select>
+      </label>
+      <label class="checkbox-label">
+        <input id="importantFilter" type="checkbox">
+        只看重要活动
+      </label>
+      <div class="view-switch" aria-label="视图切换">
+        <button class="view-button active" data-view="calendar" type="button">日历</button>
+        <button class="view-button" data-view="list" type="button">列表</button>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <section class="calendar-panel panel">
+        <div class="calendar-heading">
+          <button id="previousMonth" class="icon-button" type="button" aria-label="上个月">‹</button>
+          <h2 id="monthTitle"></h2>
+          <button id="nextMonth" class="icon-button" type="button" aria-label="下个月">›</button>
+        </div>
+
+        <div id="calendarView">
+          <div class="weekday-row" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span>
+            <span>五</span><span>六</span><span>日</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </div>
+
+        <div id="listView" class="event-list hidden"></div>
+      </section>
+
+      <aside class="upcoming-panel panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">UPCOMING</p>
+            <h2>近期活动</h2>
+          </div>
+          <button id="exportButton" class="text-button" type="button">导出数据</button>
+        </div>
+        <div id="upcomingList" class="upcoming-list"></div>
+        <label class="import-label">
+          导入活动数据
+          <input id="importInput" type="file" accept=".json,application/json">
+        </label>
+      </aside>
+    </section>
+  </main>
+
+  <dialog id="eventDialog">
+    <form id="eventForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">EVENT DETAILS</p>
+          <h2 id="dialogTitle">新建活动</h2>
+        </div>
+        <button id="closeDialog" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <input id="eventId" type="hidden">
+      <div class="form-grid">
+        <label class="full-width">
+          <span>活动名称 *</span>
+          <input id="eventTitle" required maxlength="80">
+        </label>
+        <label>
+          <span>开始日期 *</span>
+          <input id="startDate" type="date" required>
+        </label>
+        <label>
+          <span>结束日期 *</span>
+          <input id="endDate" type="date" required>
+        </label>
+        <label>
+          <span>活动类型 *</span>
+          <select id="eventCategory" required>
+            <option value="部门会议">部门会议</option>
+            <option value="员工活动">员工活动</option>
+            <option value="培训分享">培训分享</option>
+            <option value="项目节点">项目节点</option>
+            <option value="外部活动">外部活动</option>
+          </select>
+        </label>
+        <label>
+          <span>地点 *</span>
+          <input id="eventLocation" required maxlength="50">
+        </label>
+        <label>
+          <span>负责人</span>
+          <input id="eventOwner" maxlength="50">
+        </label>
+        <label>
+          <span>参与对象</span>
+          <input id="eventAudience" maxlength="80" placeholder="例如：全体 RE&F">
+        </label>
+        <label class="full-width">
+          <span>活动说明</span>
+          <textarea id="eventDescription" rows="4" maxlength="500"></textarea>
+        </label>
+        <label class="checkbox-label full-width">
+          <input id="eventImportant" type="checkbox">
+          标记为重要活动
+        </label>
+      </div>
+
+      <p id="formError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="deleteButton" class="button danger hidden" type="button">删除</button>
+        <span class="dialog-spacer"></span>
+        <button id="cancelButton" class="button secondary" type="button">取消</button>
+        <button class="button primary" type="submit">保存活动</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
