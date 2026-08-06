@@ -1,30 +1,20 @@
-const STORAGE_KEY = "ref-activity-hub-fy27-en-v1";
-const LOG_KEY = "ref-activity-hub-fy27-en-log-v1";
+const STORAGE_KEY = "ref-activity-calendar-xlsx-v1";
+const LOG_KEY = "ref-activity-calendar-xlsx-log-v1";
 
-const CATEGORIES = [
-  { name: "Pantry", color: "#d98215", background: "rgba(217,130,21,.14)" },
-  { name: "Workplace Engagement", color: "#7257dc", background: "rgba(114,87,220,.13)" },
-  { name: "Wellness", color: "#e14d61", background: "rgba(225,77,97,.13)" },
-  { name: "Sustainability", color: "#0d968b", background: "rgba(13,150,139,.13)" },
-  { name: "Dining", color: "#2563eb", background: "rgba(37,99,235,.13)" }
-];
-
-const TEAMS = [
-  "RE&F Leadership",
-  "Workplace Experience",
-  "Facilities Operations",
-  "Project Management",
-  "Sustainability",
-  "Other"
+const OWNER_TEAMS = [
+  "Dining",
+  "Pantry",
+  "Wellness(GYM)",
+  "Sustainability(Cleaning)",
+  "Workplace Engagement(Plant)"
 ];
 
 const TEAM_STYLES = {
-  "RE&F Leadership": { color: "#2563eb", background: "rgba(37,99,235,.14)" },
-  "Workplace Experience": { color: "#16a34a", background: "rgba(22,163,74,.14)" },
-  "Facilities Operations": { color: "#e08b13", background: "rgba(224,139,19,.15)" },
-  "Project Management": { color: "#7c3aed", background: "rgba(124,58,237,.14)" },
-  Sustainability: { color: "#0891b2", background: "rgba(8,145,178,.14)" },
-  Other: { color: "#6b7280", background: "rgba(107,114,128,.14)" }
+  Dining: { color: "#2563eb", background: "rgba(37,99,235,.14)" },
+  Pantry: { color: "#e08b13", background: "rgba(224,139,19,.15)" },
+  "Wellness(GYM)": { color: "#e14d61", background: "rgba(225,77,97,.14)" },
+  "Sustainability(Cleaning)": { color: "#0d968b", background: "rgba(13,150,139,.14)" },
+  "Workplace Engagement(Plant)": { color: "#7c3aed", background: "rgba(124,58,237,.14)" }
 };
 
 const MONTH_NAMES = [
@@ -37,89 +27,79 @@ function dateValue(date) {
   return local.toISOString().slice(0, 10);
 }
 
-const TYPE_TEAM = {
-  Pantry: "Workplace Experience",
-  "Workplace Engagement": "Workplace Experience",
-  Wellness: "Workplace Experience",
-  Sustainability: "Sustainability",
-  Dining: "Facilities Operations"
-};
-
-const FY27_ROWS = [
-  ["FY27 Q1", "Summer Vibe", "2026-07-03", "Opening event", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-07-07", "Minor Heat Solar Term Free-Flow Sour Plum Drink", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-07-10", "Osmanthus Lotus Root DIY Workshop", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-07-01", "Ice-cream Month", "Pantry", "2026-07-31"],
-  ["FY27 Q1", "Summer Vibe", "2026-07-23", "Summer Heat Cooling Set Meal", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-07-28", "Gym open class", "Wellness"],
-  ["FY27 Q1", "Summer Vibe", "2026-08-08", "August 8 National Fitness Day – Burn Calories, Redeem Rewards", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-08-19", "Qixi Festival Fruit & Flower Basket DIY Workshop", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-08-23", "End of Summer Heat Cooling Set Meal", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-08-15", "Summer Vacation Parent-Child Baking Workshop", "Dining"],
-  ["FY27 Q1", "Summer Vibe", "2026-08-03", "Office Detox Program", "Sustainability", "2026-08-28"],
-  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-25", "Mid-Autumn Festival", "Pantry"],
-  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-07", "GYM Camp", "Wellness", "2026-09-11"],
-  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-14", "Dining Survey", "Dining", "2026-09-18"],
-  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-24", "Mid-Autumn Garden Party (Games & Quiz Challenges)", "Dining"],
-  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-22", "Mooncake DIY Workshop", "Dining"],
-  ["FY27 Q2", "Halloween", "2026-10-30", "Restaurant Halloween Parade (Halloween-Themed Meals & NPC Treasure Hunt Puzzle Game)", "Dining"],
-  ["FY27 Q2", "Halloween", "2026-10-31", "Halloween Pumpkin Carving Workshop", "Dining"],
-  ["FY27 Q2", "Thanksgiving", "2026-11-23", "Thanksgiving Pantry F&B Expeiences", "Pantry", "2026-11-27"],
-  ["FY27 Q2", "Thanksgiving", "2026-11-25", "Give Back with the Restaurant: Gratitude Meal Donation Program", "Dining"],
-  ["FY27 Q2", "Thanksgiving", "2026-11-26", "Thanksgiving Turkey Set Meal (Western Restaurant)", "Dining"],
-  ["FY27 Q2", "Thanksgiving", "2026-11-24", "Thanksgiving Pumpkin Pie DIY Workshop", "Dining"],
-  ["FY27 Q2", "Thanksgiving", "2026-11-11", "11.11 Restaurant Surprise Discount – “Half Price on Anything with 1”", "Dining"],
-  ["FY27 Q2", "Thanksgiving", "2026-11-02", "Office Detox Program", "Sustainability", "2026-11-27"],
-  ["FY27 Q2", "Christmas", "2026-12-25", "Christmas", "Workplace Engagement"],
-  ["FY27 Q2", "Christmas", "2026-12-21", "Christmas F&B Experiences", "Pantry", "2026-12-25"],
-  ["FY27 Q2", "Christmas", "2026-12-21", "Christmas Carnival Week", "Dining", "2026-12-25"],
-  ["FY27 Q2", "Christmas", "2026-12-01", "Christmas Wish Box – Santa Claus Will Randomly Pick and Fulfill Wishes", "Dining", "2026-12-18"],
-  ["FY27 Q2", "Christmas", "2026-12-18", "Gingerbread Man DIY Workshop", "Dining"],
-  ["FY27 Q3", "New Year", "2027-01-29", "Lunar New Year", "Workplace Engagement"],
-  ["FY27 Q3", "New Year", "2027-01-08", "Interactive Installation – “What Should I Eat Today?”", "Dining", "2027-01-29"],
-  ["FY27 Q3", "New Year", "2027-01-15", "New Year Set Meal", "Dining"],
-  ["FY27 Q3", "New Year", "2027-01-16", "Laba Festival Workshop", "Dining"],
-  ["FY27 Q3", "Chinese New Year", "2027-02-01", "Office Detox Program", "Sustainability", "2027-02-26"],
-  ["FY27 Q3", "Chinese New Year", "2027-02-22", "Gym Marathon", "Wellness", "2027-02-26"],
-  ["FY27 Q3", "Chinese New Year", "2027-02-05", "Chinese New Year Celebration", "Dining"],
-  ["FY27 Q3", "Chinese New Year", "2027-02-01", "Lunar New Year F&B Experiences", "Pantry", "2027-02-05"],
-  ["FY27 Q3", "International Women's Day", "2027-03-01", "Dining Survey", "Dining", "2027-03-05"],
-  ["FY27 Q3", "International Women's Day", "2027-03-08", "Tablecloth Graffiti – Leave Her a Message", "Dining"],
-  ["FY27 Q3", "International Women's Day", "2027-03-08", "Restaurant “Women's Day Repair Factory”", "Dining"],
-  ["FY27 Q3", "International Women's Day", "2027-03-01", "Simone de Beauvoir Themed Interactive Wall", "Dining", "2027-03-12"],
-  ["FY27 Q3", "International Women's Day", "2027-03-08", "International Women’s Day Special Set Meal", "Dining"],
-  ["FY27 Q4", "Earth Month", "2027-04-12", "Book-for-Veggies Exchange Program", "Dining", "2027-04-16"],
-  ["FY27 Q4", "Earth Month", "2027-04-22", "Earth Day Special Drink – Free with Your Own Cup", "Dining"],
-  ["FY27 Q4", "Earth Month", "2027-04-05", "Qing Ming", "Pantry"],
-  ["FY27 Q4", "Earth Month", "2027-04-01", "Earth Month Program", "Pantry", "2027-04-30"],
-  ["FY27 Q4", "Earth Month", "2027-04-01", "Earth Month", "Sustainability", "2027-04-30"],
-  ["FY27 Q4", "Earth Month", "2027-04-05", "Office Detox Program", "Sustainability", "2027-04-30"],
-  ["FY27 Q4", "Earth Month", "2027-04-22", "Zero-Waste Workshop", "Dining"],
-  ["FY27 Q4", "Spring Vibe", "2027-05-09", "Mother’s Day Set Meal", "Dining"],
-  ["FY27 Q4", "Spring Vibe", "2027-05-20", "520 Workshop", "Dining"],
-  ["FY27 Q4", "Dragon Boat", "2027-06-09", "Dragon Boat Festival Rice Dumpling DIY Workshop", "Dining"],
-  ["FY27 Q4", "Dragon Boat", "2027-06-01", "Children’s Day Set Meal", "Dining"],
-  ["FY27 Q4", "Dragon Boat", "2027-06-21", "Summer Solstice Cooling Special Drinks", "Dining"],
-  ["FY27 Q4", "Dragon Boat", "2027-06-18", "618 Super Value Mystery Meal Box", "Dining"],
-  ["FY27 Q4", "Dragon Boat", "2027-06-09", "Dragon Boat Festival", "Pantry"]
+const CALENDAR_ROWS = [
+  ["July", "2026-07-03", "餐厅开业 / Dining Opening", "Dining"],
+  ["July", "2026-07-08", "酸梅汤畅饮 / Sour Plum Drink", "Dining"],
+  ["July", "2026-07-13", "桂花糯米藕 / Osmanthus Lotus Root", "Dining"],
+  ["July", "2026-07-17", "冰淇淋月 / Ice Cream Month", "Pantry"],
+  ["July", "2026-07-22", "消暑套餐 / Summer Cooling Set", "Dining"],
+  ["July", "2026-07-27", "健身公开课 / Gym Open Class", "Wellness(GYM)"],
+  ["Aug", "2026-08-07", "全民健身挑战 / Fitness Day", "Dining"],
+  ["Aug", "2026-08-19", "七夕花篮 / Qixi Fruit & Flower", "Dining"],
+  ["Aug", "2026-08-24", "处暑消暑套餐 / Summer Cooling", "Dining"],
+  ["Aug", "2026-08-27", "亲子烘焙 / Parent-Child Baking", "Dining"],
+  ["Aug", "2026-08-31", "清洁日 / Clean Desk", "Sustainability(Cleaning)"],
+  ["Sept", "2026-09-24", "中秋节 / Mid-Autumn Festival", "Pantry"],
+  ["Sept", "2026-09-08", "健身训练营 / Gym Camp", "Wellness(GYM)"],
+  ["Sept", "2026-09-15", "餐饮满意度调研 / Dining Survey", "Dining"],
+  ["Sept", "2026-09-23", "中秋游园会 / Mid-Autumn Garden", "Dining"],
+  ["Sept", "2026-09-18", "月饼制作 / Mooncake Workshop", "Dining"],
+  ["Oct.", "2026-10-30", "万圣节巡游 / Halloween Parade", "Dining"],
+  ["Oct.", "2026-10-23", "南瓜雕刻 / Pumpkin Carving", "Dining"],
+  ["Nov.", "2026-11-25", "感恩节餐饮 / Thanksgiving F&B", "Pantry"],
+  ["Nov.", "2026-11-20", "感恩餐捐赠 / Gratitude Meal Donation", "Dining"],
+  ["Nov.", "2026-11-26", "感恩节火鸡套餐 / Turkey Set", "Dining"],
+  ["Nov.", "2026-11-18", "南瓜派制作 / Pumpkin Pie", "Dining"],
+  ["Nov.", "2026-11-11", "双11带1半价 / 11.11 Half-Price Deal", "Dining"],
+  ["Nov.", "2026-11-06", "清洁日 / Clean Desk", "Sustainability(Cleaning)"],
+  ["Dec.", "2026-12-04", "圣诞装饰 / Christmas Decoration", "Workplace Engagement(Plant)"],
+  ["Dec.", "2026-12-18", "圣诞餐饮体验 / Christmas F&B", "Pantry"],
+  ["Dec.", "2026-12-21", "圣诞嘉年华周 / Christmas Carnival", "Dining"],
+  ["Dec.", "2026-12-11", "圣诞心愿盒 / Christmas Wish Box", "Dining"],
+  ["Dec.", "2026-12-16", "姜饼人制作 / Gingerbread", "Dining"],
+  ["Jan.", "2027-01-25", "春节装饰 /NewYear Decoration", "Workplace Engagement(Plant)"],
+  ["Jan.", "2027-01-08", "今天吃什么？/ What Should I Eat Today?", "Dining"],
+  ["Jan.", "2027-01-04", "新年套餐 / New Year Set", "Dining"],
+  ["Jan.", "2027-01-15", "腊八节工坊 / Laba Festival", "Dining"],
+  ["Feb", "2027-02-19", "清洁日 / Clean Desk", "Sustainability(Cleaning)"],
+  ["Feb", "2027-02-26", "健身马拉松 / Gym Marathon", "Wellness(GYM)"],
+  ["Feb", "2027-02-04", "春节庆典 / Chinese New Year", "Dining"],
+  ["Feb", "2027-02-12", "春节餐饮体验 / Lunar New Year", "Pantry"],
+  ["Mar", "2027-03-26", "餐饮满意度调研 / Dining Survey", "Dining"],
+  ["Mar", "2027-03-05", "桌布涂鸦留言 / Tablecloth Graffiti", "Dining"],
+  ["Mar", "2027-03-08", "妇女节修理厂 / Women’s Day", "Dining"],
+  ["Mar", "2027-03-09", "波伏娃互动墙 / Beauvoir Interactive Wall", "Dining"],
+  ["Mar", "2027-03-10", "妇女节套餐 / Women’s Day Set", "Dining"],
+  ["Apr", "2027-04-09", "以书换菜 / Books for Veggies", "Dining"],
+  ["Apr", "2027-04-22", "地球日自带杯特饮 / Earth Day", "Dining"],
+  ["Apr", "2027-04-02", "清明节 / Qingming Festival", "Pantry"],
+  ["Apr", "2027-04-12", "地球月系列 / Earth Month Program", "Pantry"],
+  ["Apr", "2027-04-01", "地球月 / Earth Month", "Sustainability(Cleaning)"],
+  ["Apr", "2027-04-16", "清洁日 / Clean Desk", "Sustainability(Cleaning)"],
+  ["Apr", "2027-04-27", "零废弃工坊 / Zero-Waste", "Dining"],
+  ["May", "2027-05-07", "母亲节套餐 / Mother’s Day Set", "Dining"],
+  ["May", "2027-05-20", "520主题工坊 / 520 Workshop", "Dining"],
+  ["June", "2027-06-08", "端午粽子制作 / Rice Dumpling", "Dining"],
+  ["June", "2027-06-01", "儿童节套餐 / Children’s Day Set", "Dining"],
+  ["June", "2027-06-21", "夏至消暑特饮 / Summer Solstice Drink", "Dining"],
+  ["June", "2027-06-18", "618神秘餐盒 / 618 Mystery Meal Box", "Dining"],
+  ["June", "2027-06-09", "端午节 / Dragon Boat Festival", "Pantry"]
 ];
 
-const SAMPLE_ACTIVITIES = FY27_ROWS.map(([quarter, topic, startDate, title, category, endDate = startDate]) => ({
+const SAMPLE_ACTIVITIES = CALENDAR_ROWS.map(([month, startDate, title, team]) => ({
   id: crypto.randomUUID(),
   title,
-  category,
-  quarter,
-  topic,
+  month,
   startDate,
-  endDate,
+  endDate: startDate,
   time: "",
-  team: TYPE_TEAM[category],
-  contact: "TBD",
+  team,
+  contact: "",
   capacity: "",
   registration: "",
   link: "",
-  notes: `${quarter} · ${topic}`,
-  important: category === "Workplace Engagement"
+  notes: "",
+  important: false
 }));
 
 let activities = loadJson(STORAGE_KEY, SAMPLE_ACTIVITIES);
@@ -138,7 +118,6 @@ const elements = {
   monthView: document.querySelector("#monthView"),
   weekView: document.querySelector("#weekView"),
   listView: document.querySelector("#listView"),
-  categoryFilter: document.querySelector("#categoryFilter"),
   teamFilter: document.querySelector("#teamFilter"),
   searchInput: document.querySelector("#searchInput"),
   activeFilters: document.querySelector("#activeFilters"),
@@ -198,12 +177,8 @@ function getWeekStart(date) {
   return start;
 }
 
-function getCategory(name) {
-  return CATEGORIES.find((category) => category.name === name) || CATEGORIES.at(-1);
-}
-
 function getTeamStyle(team) {
-  return TEAM_STYLES[team] || TEAM_STYLES.Other;
+  return TEAM_STYLES[team] || { color: "#6b7280", background: "rgba(107,114,128,.14)" };
 }
 
 function escapeHtml(value) {
@@ -234,7 +209,6 @@ function activityCovers(activity, targetDate) {
 }
 
 function filteredActivities() {
-  const category = elements.categoryFilter.value;
   const team = elements.teamFilter.value;
   const query = elements.searchInput.value.trim().toLowerCase();
 
@@ -246,18 +220,13 @@ function filteredActivities() {
       activity.notes
     ].join(" ").toLowerCase();
 
-    return (!category || activity.category === category)
-      && (!team || activity.team === team)
+    return (!team || activity.team === team)
       && (!query || searchable.includes(query));
   });
 }
 
 function setupOptions() {
-  CATEGORIES.forEach(({ name }) => {
-    elements.categoryFilter.add(new Option(name, name));
-    document.querySelector("#activityCategory").add(new Option(name, name));
-  });
-  TEAMS.forEach((team) => {
+  OWNER_TEAMS.forEach((team) => {
     elements.teamFilter.add(new Option(team, team));
     document.querySelector("#activityTeam").add(new Option(team, team));
   });
@@ -265,7 +234,6 @@ function setupOptions() {
 
 function renderActiveFilters() {
   const values = [
-    elements.categoryFilter.value,
     elements.teamFilter.value,
     elements.searchInput.value.trim() && `Search: ${elements.searchInput.value.trim()}`
   ].filter(Boolean);
@@ -276,15 +244,15 @@ function renderActiveFilters() {
 
 function renderStats() {
   const visible = filteredActivities();
-  const important = visible.filter((activity) => activity.important).length;
+  const ownerTeams = new Set(visible.map((activity) => activity.team));
   elements.statsBar.innerHTML = `
     <span>Total: <strong>${visible.length}</strong> activities</span>
-    <span>Leadership priorities: <strong>${important}</strong></span>
+    <span>Owner teams: <strong>${ownerTeams.size}</strong></span>
   `;
 }
 
 function renderLegend() {
-  const teams = TEAMS.map((team) => {
+  const teams = OWNER_TEAMS.map((team) => {
     const style = getTeamStyle(team);
     return `<span class="legend-chip"><i class="legend-dot" style="background:${style.color}"></i>${escapeHtml(team)}</span>`;
   }).join("");
@@ -392,24 +360,19 @@ function renderList() {
   elements.listBody.innerHTML = "";
 
   if (!visible.length) {
-    elements.listBody.innerHTML = '<tr><td colspan="7" class="empty-state">No activities found</td></tr>';
+    elements.listBody.innerHTML = '<tr><td colspan="4" class="empty-state">No activities found</td></tr>';
     return;
   }
 
   visible.forEach((activity) => {
-    const category = getCategory(activity.category);
     const row = document.createElement("tr");
-    const range = activity.startDate === activity.endDate
-      ? formatDate(activity.startDate, { year: "numeric", month: "short", day: "numeric" })
-      : `${formatDate(activity.startDate)} - ${formatDate(activity.endDate)}`;
+    const teamStyle = getTeamStyle(activity.team);
+    const formattedDate = formatDate(activity.startDate, { year: "numeric", month: "short", day: "numeric" });
     row.innerHTML = `
-      <td><strong>${escapeHtml(activity.title)}${activity.important ? " ★" : ""}</strong></td>
-      <td><span class="category-badge" style="color:${category.color};background:${category.background}">${escapeHtml(activity.category)}</span></td>
-      <td>${escapeHtml(activity.quarter || "—")}</td>
-      <td>${escapeHtml(activity.topic || "—")}</td>
-      <td>${escapeHtml(range)}</td>
-      <td>${escapeHtml(activity.time || "—")}</td>
-      <td>${escapeHtml(activity.team)}</td>
+      <td><strong>${escapeHtml(activity.title)}</strong></td>
+      <td>${escapeHtml(activity.month)}</td>
+      <td>${escapeHtml(formattedDate)}</td>
+      <td><span class="category-badge" style="color:${teamStyle.color};background:${teamStyle.background}">${escapeHtml(activity.team)}</span></td>
     `;
     row.addEventListener("click", () => showDetail(activity.id));
     elements.listBody.append(row);
@@ -458,12 +421,8 @@ function openActivityForm(activity, selectedDate = dateValue(new Date())) {
   elements.formError.textContent = "";
   document.querySelector("#activityId").value = activity?.id || "";
   document.querySelector("#activityTitle").value = activity?.title || "";
-  document.querySelector("#activityCategory").value = activity?.category || CATEGORIES[0].name;
-  document.querySelector("#activityTeam").value = activity?.team || TEAMS[0];
-  document.querySelector("#activityQuarter").value = activity?.quarter || "";
-  document.querySelector("#activityTopic").value = activity?.topic || "";
+  document.querySelector("#activityTeam").value = activity?.team || OWNER_TEAMS[0];
   document.querySelector("#activityStart").value = activity?.startDate || selectedDate;
-  document.querySelector("#activityEnd").value = activity?.endDate || selectedDate;
   document.querySelector("#activityTime").value = activity?.time || "";
   document.querySelector("#activityContact").value = activity?.contact || "";
   document.querySelector("#activityCapacity").value = activity?.capacity || "";
@@ -480,12 +439,12 @@ function readActivityForm() {
   return {
     id: document.querySelector("#activityId").value || crypto.randomUUID(),
     title: document.querySelector("#activityTitle").value.trim(),
-    category: document.querySelector("#activityCategory").value,
     team: document.querySelector("#activityTeam").value,
-    quarter: document.querySelector("#activityQuarter").value,
-    topic: document.querySelector("#activityTopic").value.trim(),
     startDate: document.querySelector("#activityStart").value,
-    endDate: document.querySelector("#activityEnd").value,
+    endDate: document.querySelector("#activityStart").value,
+    month: new Intl.DateTimeFormat("en-US", { month: "short" }).format(
+      parseDate(document.querySelector("#activityStart").value)
+    ),
     time: document.querySelector("#activityTime").value.trim(),
     contact: document.querySelector("#activityContact").value.trim(),
     capacity: document.querySelector("#activityCapacity").value,
@@ -499,25 +458,22 @@ function readActivityForm() {
 function showDetail(id) {
   const activity = activities.find((item) => item.id === id);
   if (!activity) return;
-  const category = getCategory(activity.category);
-  const dateRange = activity.startDate === activity.endDate
-    ? formatDate(activity.startDate, { year: "numeric", month: "long", day: "numeric" })
-    : `${formatDate(activity.startDate)} - ${formatDate(activity.endDate)}`;
+  const teamStyle = getTeamStyle(activity.team);
+  const formattedDate = formatDate(activity.startDate, { year: "numeric", month: "long", day: "numeric" });
   const registrationUrl = safeExternalUrl(activity.link);
   elements.detailContent.innerHTML = `
-    <div class="detail-accent" style="background:${category.color}"></div>
+    <div class="detail-accent" style="background:${teamStyle.color}"></div>
     <div class="modal-header">
       <div>
-        <span class="category-badge" style="color:${category.color};background:${category.background}">${escapeHtml(activity.category)}</span>
-        <h2>${escapeHtml(activity.title)}${activity.important ? " ★" : ""}</h2>
+        <span class="category-badge" style="color:${teamStyle.color};background:${teamStyle.background}">${escapeHtml(activity.team)}</span>
+        <h2>${escapeHtml(activity.title)}</h2>
       </div>
       <button class="close-button" data-close="detailDialog" type="button">×</button>
     </div>
     <div class="detail-meta">
-      <span>◷ ${escapeHtml(dateRange)} ${escapeHtml(activity.time || "")}</span>
+      <span>◷ ${escapeHtml(formattedDate)} ${escapeHtml(activity.time || "")}</span>
       <span>◎ ${escapeHtml(activity.team)}</span>
     </div>
-    <div class="detail-section"><h3>Planning</h3><p>${escapeHtml(activity.quarter || "Quarter TBD")} · ${escapeHtml(activity.topic || "Monthly topic TBD")}</p></div>
     <div class="detail-section"><h3>Notes</h3><p>${escapeHtml(activity.notes || "No notes")}</p></div>
     <div class="detail-section"><h3>Participation</h3><p>Contact: ${escapeHtml(activity.contact || "TBD")}<br>Capacity: ${escapeHtml(activity.capacity || "Unlimited")}<br>Registration: ${escapeHtml(activity.registration || "TBD")}</p></div>
     ${registrationUrl ? `<div class="detail-section"><h3>Sign-up Link</h3><p><a href="${escapeHtml(registrationUrl)}" target="_blank" rel="noopener">Open registration page</a></p></div>` : ""}
@@ -554,7 +510,7 @@ function validateImport(value) {
   return Array.isArray(value) && value.every((activity) =>
     activity
     && typeof activity.title === "string"
-    && typeof activity.category === "string"
+    && typeof activity.team === "string"
     && /^\d{4}-\d{2}-\d{2}$/.test(activity.startDate)
     && /^\d{4}-\d{2}-\d{2}$/.test(activity.endDate)
   );
@@ -563,11 +519,6 @@ function validateImport(value) {
 elements.activityForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const activity = readActivityForm();
-  if (activity.endDate < activity.startDate) {
-    elements.formError.textContent = "End date cannot be earlier than start date.";
-    return;
-  }
-
   const index = activities.findIndex((item) => item.id === activity.id);
   const action = index >= 0 ? "Updated" : "Added";
   if (index >= 0) activities[index] = activity;
@@ -612,7 +563,7 @@ elements.editMode.addEventListener("change", () => {
 document.querySelectorAll(".view-button").forEach((button) => {
   button.addEventListener("click", () => setView(button.dataset.view));
 });
-[elements.categoryFilter, elements.teamFilter, elements.searchInput]
+[elements.teamFilter, elements.searchInput]
   .forEach((element) => element.addEventListener("input", () => {
     render();
     setView(currentView);

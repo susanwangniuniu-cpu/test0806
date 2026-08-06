@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RE&F Activity Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20260806-4">
+  <link rel="stylesheet" href="styles.css?v=20260806-5">
 </head>
 <body>
   <div class="app-shell">
@@ -52,15 +52,9 @@
           <div class="filter-area">
             <span class="filter-label">⌁ Filters</span>
             <label>
-              <span class="sr-only">Activity type</span>
-              <select id="categoryFilter">
-                <option value="">All Types</option>
-              </select>
-            </label>
-            <label>
               <span class="sr-only">Owner team</span>
               <select id="teamFilter">
-                <option value="">All Teams</option>
+                <option value="">All Owner Teams</option>
               </select>
             </label>
             <label class="search-box">
@@ -99,11 +93,8 @@
               <thead>
                 <tr>
                   <th>Activity</th>
-                  <th>Type</th>
-                  <th>Quarter</th>
-                  <th>Monthly Topic</th>
+                  <th>Month</th>
                   <th>Date</th>
-                  <th>Time</th>
                   <th>Owner Team</th>
                 </tr>
               </thead>
@@ -128,38 +119,16 @@
       <input id="activityId" type="hidden">
       <div class="form-grid">
         <label class="full-width">
-          <span>Activity Name *</span>
+          <span>Event Name *</span>
           <input id="activityTitle" required maxlength="100">
-        </label>
-        <label>
-          <span>Activity Type *</span>
-          <select id="activityCategory" required></select>
         </label>
         <label>
           <span>Owner Team *</span>
           <select id="activityTeam" required></select>
         </label>
         <label>
-          <span>Quarter</span>
-          <select id="activityQuarter">
-            <option value="">TBD</option>
-            <option>FY27 Q1</option>
-            <option>FY27 Q2</option>
-            <option>FY27 Q3</option>
-            <option>FY27 Q4</option>
-          </select>
-        </label>
-        <label>
-          <span>Monthly Topic</span>
-          <input id="activityTopic" maxlength="80">
-        </label>
-        <label>
-          <span>Start Date *</span>
+          <span>Date *</span>
           <input id="activityStart" type="date" required>
-        </label>
-        <label>
-          <span>End Date *</span>
-          <input id="activityEnd" type="date" required>
         </label>
         <label>
           <span>Time</span>
@@ -223,6 +192,6 @@
     <div id="logContent" class="log-content"></div>
   </dialog>
 
-  <script src="app.js?v=20260806-4"></script>
+  <script src="app.js?v=20260806-5"></script>
 </body>
 </html>
