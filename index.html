@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RE&F Activity Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20260806-3">
+  <link rel="stylesheet" href="styles.css?v=20260806-4">
 </head>
 <body>
   <div class="app-shell">
@@ -19,67 +19,61 @@
         </div>
         <div>
           <h1>RE&amp;F Activity Hub</h1>
-          <p>部门活动与关键节点共享中心</p>
+          <p>Shared department events and key milestones</p>
         </div>
       </div>
 
       <div class="header-actions">
         <label class="edit-switch">
-          <span>编辑模式</span>
+          <span>Edit</span>
           <input id="editMode" type="checkbox" checked>
           <span class="switch-track" aria-hidden="true"></span>
         </label>
-        <button id="exportButton" class="icon-button" type="button" title="导出数据" aria-label="导出数据">⇩</button>
-        <label class="icon-button file-button" title="导入数据" aria-label="导入数据">
+        <button id="exportButton" class="icon-button" type="button" title="Export data" aria-label="Export data">⇩</button>
+        <label class="icon-button file-button" title="Import data" aria-label="Import data">
           ⇧
           <input id="importInput" type="file" accept=".json,application/json">
         </label>
-        <button id="logButton" class="icon-button" type="button" title="变更记录" aria-label="变更记录">↻</button>
-        <button id="addButton" class="primary-button" type="button">＋ 新建活动</button>
+        <button id="logButton" class="icon-button" type="button" title="Change log" aria-label="Change log">↻</button>
+        <button id="addButton" class="primary-button" type="button">＋ New Activity</button>
       </div>
     </header>
 
     <main class="content-area">
-      <nav class="period-nav" aria-label="日期导航">
-        <button id="previousButton" class="round-button" type="button" aria-label="上一时间段">‹</button>
+      <nav class="period-nav" aria-label="Date navigation">
+        <button id="previousButton" class="round-button" type="button" aria-label="Previous period">‹</button>
         <h2 id="periodTitle"></h2>
-        <button id="nextButton" class="round-button" type="button" aria-label="下一时间段">›</button>
-        <button id="todayButton" class="today-button" type="button">今天</button>
+        <button id="nextButton" class="round-button" type="button" aria-label="Next period">›</button>
+        <button id="todayButton" class="today-button" type="button">Today</button>
       </nav>
 
       <section class="workspace">
         <div class="toolbar glass-panel">
           <div class="filter-area">
-            <span class="filter-label">⌁ 筛选</span>
+            <span class="filter-label">⌁ Filters</span>
             <label>
-              <span class="sr-only">活动类型</span>
+              <span class="sr-only">Activity type</span>
               <select id="categoryFilter">
-                <option value="">全部类型</option>
+                <option value="">All Types</option>
               </select>
             </label>
             <label>
-              <span class="sr-only">地点</span>
-              <select id="cityFilter">
-                <option value="">全部地点</option>
-              </select>
-            </label>
-            <label>
-              <span class="sr-only">负责团队</span>
+              <span class="sr-only">Owner team</span>
               <select id="teamFilter">
-                <option value="">全部团队</option>
+                <option value="">All Teams</option>
               </select>
             </label>
             <label class="search-box">
               <span aria-hidden="true">⌕</span>
-              <input id="searchInput" type="search" placeholder="搜索活动">
+              <input id="searchInput" type="search" placeholder="Search activities">
             </label>
             <div id="activeFilters" class="active-filters"></div>
           </div>
 
-          <div class="view-toggle" aria-label="视图切换">
-            <button class="view-button active" data-view="month" type="button">月</button>
-            <button class="view-button" data-view="week" type="button">周</button>
-            <button class="view-button" data-view="list" type="button">列表</button>
+          <div class="view-toggle" aria-label="View switcher">
+            <button class="view-button active" data-view="month" type="button">Month</button>
+            <button class="view-button" data-view="week" type="button">Week</button>
+            <button class="view-button" data-view="list" type="button">List</button>
           </div>
         </div>
 
@@ -88,8 +82,8 @@
 
         <section id="monthView" class="calendar-card glass-panel">
           <div class="weekday-row">
-            <span>周日</span><span>周一</span><span>周二</span><span>周三</span>
-            <span>周四</span><span>周五</span><span>周六</span>
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+            <span>Thu</span><span>Fri</span><span>Sat</span>
           </div>
           <div id="calendarGrid" class="calendar-grid"></div>
         </section>
@@ -104,15 +98,13 @@
             <table>
               <thead>
                 <tr>
-                  <th>活动</th>
-                  <th>类型</th>
-                  <th>季度</th>
-                  <th>月度主题</th>
-                  <th>日期</th>
-                  <th>时间</th>
-                  <th>地点</th>
-                  <th>场地</th>
-                  <th>负责团队</th>
+                  <th>Activity</th>
+                  <th>Type</th>
+                  <th>Quarter</th>
+                  <th>Monthly Topic</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Owner Team</th>
                 </tr>
               </thead>
               <tbody id="listBody"></tbody>
@@ -128,29 +120,29 @@
       <div class="modal-header">
         <div>
           <p class="modal-kicker">ACTIVITY</p>
-          <h2 id="formTitle">新建活动</h2>
+          <h2 id="formTitle">New Activity</h2>
         </div>
-        <button class="close-button" data-close="activityDialog" type="button" aria-label="关闭">×</button>
+        <button class="close-button" data-close="activityDialog" type="button" aria-label="Close">×</button>
       </div>
 
       <input id="activityId" type="hidden">
       <div class="form-grid">
         <label class="full-width">
-          <span>活动名称 *</span>
+          <span>Activity Name *</span>
           <input id="activityTitle" required maxlength="100">
         </label>
         <label>
-          <span>活动类型 *</span>
+          <span>Activity Type *</span>
           <select id="activityCategory" required></select>
         </label>
         <label>
-          <span>负责团队 *</span>
+          <span>Owner Team *</span>
           <select id="activityTeam" required></select>
         </label>
         <label>
-          <span>季度</span>
+          <span>Quarter</span>
           <select id="activityQuarter">
-            <option value="">待确认</option>
+            <option value="">TBD</option>
             <option>FY27 Q1</option>
             <option>FY27 Q2</option>
             <option>FY27 Q3</option>
@@ -158,69 +150,60 @@
           </select>
         </label>
         <label>
-          <span>月度主题</span>
+          <span>Monthly Topic</span>
           <input id="activityTopic" maxlength="80">
         </label>
         <label>
-          <span>开始日期 *</span>
+          <span>Start Date *</span>
           <input id="activityStart" type="date" required>
         </label>
         <label>
-          <span>结束日期 *</span>
+          <span>End Date *</span>
           <input id="activityEnd" type="date" required>
         </label>
         <label>
-          <span>时间</span>
-          <input id="activityTime" placeholder="例如：14:00-15:30">
+          <span>Time</span>
+          <input id="activityTime" placeholder="e.g. 14:00-15:30">
         </label>
         <label>
-          <span>场地</span>
-          <input id="activityLocation" maxlength="80" placeholder="例如：Building 2, 3F">
-        </label>
-        <label class="full-width">
-          <span>城市 / 渠道 *</span>
-          <select id="activityCities" multiple required></select>
-          <small>按 Ctrl 可选择多个地点</small>
-        </label>
-        <label>
-          <span>联系人</span>
+          <span>Contact</span>
           <input id="activityContact" maxlength="50">
         </label>
         <label>
-          <span>人数上限</span>
-          <input id="activityCapacity" type="number" min="1" placeholder="留空表示不限">
+          <span>Capacity</span>
+          <input id="activityCapacity" type="number" min="1" placeholder="Leave blank for unlimited">
         </label>
         <label>
-          <span>参与方式</span>
+          <span>Registration</span>
           <select id="activityRegistration">
-            <option value="">待确认</option>
-            <option>报名链接</option>
-            <option>现场参与</option>
-            <option>邮件报名</option>
+            <option value="">TBD</option>
+            <option>Sign-up Link</option>
+            <option>Walk-in</option>
+            <option>Email</option>
             <option>Teams Channel</option>
-            <option>会议邀请</option>
+            <option>Meeting Invitation</option>
           </select>
         </label>
         <label>
-          <span>报名链接</span>
+          <span>Sign-up Link</span>
           <input id="activityLink" type="url" placeholder="https://">
         </label>
         <label class="full-width">
-          <span>活动说明</span>
+          <span>Notes</span>
           <textarea id="activityNotes" rows="4" maxlength="600"></textarea>
         </label>
         <label class="check-row full-width">
           <input id="activityImportant" type="checkbox">
-          标记为管理层重点关注
+          Mark as a leadership priority
         </label>
       </div>
 
       <p id="formError" class="form-error" role="alert"></p>
       <div class="modal-actions">
-        <button id="deleteButton" class="danger-button hidden" type="button">删除</button>
+        <button id="deleteButton" class="danger-button hidden" type="button">Delete</button>
         <span></span>
-        <button class="secondary-button" data-close="activityDialog" type="button">取消</button>
-        <button class="primary-button" type="submit">保存活动</button>
+        <button class="secondary-button" data-close="activityDialog" type="button">Cancel</button>
+        <button class="primary-button" type="submit">Save</button>
       </div>
     </form>
   </dialog>
@@ -233,13 +216,13 @@
     <div class="modal-header">
       <div>
         <p class="modal-kicker">HISTORY</p>
-        <h2>变更记录</h2>
+        <h2>Change Log</h2>
       </div>
-      <button class="close-button" data-close="logDialog" type="button" aria-label="关闭">×</button>
+      <button class="close-button" data-close="logDialog" type="button" aria-label="Close">×</button>
     </div>
     <div id="logContent" class="log-content"></div>
   </dialog>
 
-  <script src="app.js?v=20260806-3"></script>
+  <script src="app.js?v=20260806-4"></script>
 </body>
 </html>

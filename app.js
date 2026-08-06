@@ -1,5 +1,5 @@
-const STORAGE_KEY = "ref-activity-hub-fy27-v1";
-const LOG_KEY = "ref-activity-hub-fy27-log-v1";
+const STORAGE_KEY = "ref-activity-hub-fy27-en-v1";
+const LOG_KEY = "ref-activity-hub-fy27-en-log-v1";
 
 const CATEGORIES = [
   { name: "Pantry", color: "#d98215", background: "rgba(217,130,21,.14)" },
@@ -9,8 +9,6 @@ const CATEGORIES = [
   { name: "Dining", color: "#2563eb", background: "rgba(37,99,235,.13)" }
 ];
 
-const CITIES = ["全地区", "北京", "上海", "苏州", "深圳", "线上"];
-const CITY_CODES = { 全地区: "ALL", 北京: "BJ", 上海: "SH", 苏州: "SZ", 深圳: "SZX", 线上: "OL" };
 const TEAMS = [
   "RE&F Leadership",
   "Workplace Experience",
@@ -30,8 +28,8 @@ const TEAM_STYLES = {
 };
 
 const MONTH_NAMES = [
-  "一月", "二月", "三月", "四月", "五月", "六月",
-  "七月", "八月", "九月", "十月", "十一月", "十二月"
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
 ];
 
 function dateValue(date) {
@@ -112,13 +110,11 @@ const SAMPLE_ACTIVITIES = FY27_ROWS.map(([quarter, topic, startDate, title, cate
   category,
   quarter,
   topic,
-  cities: ["全地区"],
   startDate,
   endDate,
   time: "",
-  location: "待确认",
   team: TYPE_TEAM[category],
-  contact: "待确认",
+  contact: "TBD",
   capacity: "",
   registration: "",
   link: "",
@@ -143,7 +139,6 @@ const elements = {
   weekView: document.querySelector("#weekView"),
   listView: document.querySelector("#listView"),
   categoryFilter: document.querySelector("#categoryFilter"),
-  cityFilter: document.querySelector("#cityFilter"),
   teamFilter: document.querySelector("#teamFilter"),
   searchInput: document.querySelector("#searchInput"),
   activeFilters: document.querySelector("#activeFilters"),
@@ -179,7 +174,7 @@ function save() {
 
 function logChange(action, title) {
   logs.unshift({
-    timestamp: new Intl.DateTimeFormat("zh-CN", {
+    timestamp: new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
@@ -230,7 +225,7 @@ function safeExternalUrl(value) {
 }
 
 function formatDate(value, options = { month: "short", day: "numeric" }) {
-  return new Intl.DateTimeFormat("zh-CN", options).format(parseDate(value));
+  return new Intl.DateTimeFormat("en-US", options).format(parseDate(value));
 }
 
 function activityCovers(activity, targetDate) {
@@ -240,22 +235,18 @@ function activityCovers(activity, targetDate) {
 
 function filteredActivities() {
   const category = elements.categoryFilter.value;
-  const city = elements.cityFilter.value;
   const team = elements.teamFilter.value;
   const query = elements.searchInput.value.trim().toLowerCase();
 
   return activities.filter((activity) => {
     const searchable = [
       activity.title,
-      activity.location,
       activity.team,
       activity.contact,
-      activity.notes,
-      ...(activity.cities || [])
+      activity.notes
     ].join(" ").toLowerCase();
 
     return (!category || activity.category === category)
-      && (!city || activity.cities.includes(city))
       && (!team || activity.team === team)
       && (!query || searchable.includes(query));
   });
@@ -266,10 +257,6 @@ function setupOptions() {
     elements.categoryFilter.add(new Option(name, name));
     document.querySelector("#activityCategory").add(new Option(name, name));
   });
-  CITIES.forEach((city) => {
-    elements.cityFilter.add(new Option(city, city));
-    document.querySelector("#activityCities").add(new Option(city, city));
-  });
   TEAMS.forEach((team) => {
     elements.teamFilter.add(new Option(team, team));
     document.querySelector("#activityTeam").add(new Option(team, team));
@@ -279,9 +266,8 @@ function setupOptions() {
 function renderActiveFilters() {
   const values = [
     elements.categoryFilter.value,
-    elements.cityFilter.value,
     elements.teamFilter.value,
-    elements.searchInput.value.trim() && `搜索：${elements.searchInput.value.trim()}`
+    elements.searchInput.value.trim() && `Search: ${elements.searchInput.value.trim()}`
   ].filter(Boolean);
   elements.activeFilters.innerHTML = values
     .map((value) => `<span class="active-filter">${escapeHtml(value)}</span>`)
@@ -291,11 +277,9 @@ function renderActiveFilters() {
 function renderStats() {
   const visible = filteredActivities();
   const important = visible.filter((activity) => activity.important).length;
-  const cities = new Set(visible.flatMap((activity) => activity.cities));
   elements.statsBar.innerHTML = `
-    <span>共 <strong>${visible.length}</strong> 项活动</span>
-    <span>重点活动 <strong>${important}</strong> 项</span>
-    <span>覆盖 <strong>${cities.size}</strong> 个地点</span>
+    <span>Total: <strong>${visible.length}</strong> activities</span>
+    <span>Leadership priorities: <strong>${important}</strong></span>
   `;
 }
 
@@ -304,28 +288,21 @@ function renderLegend() {
     const style = getTeamStyle(team);
     return `<span class="legend-chip"><i class="legend-dot" style="background:${style.color}"></i>${escapeHtml(team)}</span>`;
   }).join("");
-  const cities = CITIES.map((city) =>
-    `<span class="legend-chip"><strong>[${CITY_CODES[city]}]</strong> ${city}</span>`
-  ).join("");
   elements.legendBar.innerHTML = `
-    <span class="legend-title">负责团队</span>${teams}
-    <span class="legend-title">地点代码</span>${cities}
+    <span class="legend-title">Owner Team</span>${teams}
   `;
 }
 
 function createEventButton(activity, className = "event-pill") {
   const button = document.createElement("button");
   const style = getTeamStyle(activity.team);
-  const cityCode = activity.cities.length > 1
-    ? "MULTI"
-    : CITY_CODES[activity.cities[0]] || "LOC";
   button.type = "button";
   button.className = `${className}${activity.important ? " important" : ""}`;
   button.style.color = style.color;
   button.style.background = style.background;
   button.style.borderLeftColor = style.color;
-  button.textContent = `[${cityCode}] ${activity.title}`;
-  button.title = `${activity.title}\n${activity.team}\n${activity.cities.join("、")}`;
+  button.textContent = activity.title;
+  button.title = `${activity.title}\n${activity.team}`;
   button.addEventListener("click", (event) => {
     event.stopPropagation();
     showDetail(activity.id);
@@ -334,7 +311,7 @@ function createEventButton(activity, className = "event-pill") {
 }
 
 function renderMonth() {
-  elements.periodTitle.textContent = `${currentDate.getFullYear()}年 ${MONTH_NAMES[currentDate.getMonth()]}`;
+  elements.periodTitle.textContent = `${MONTH_NAMES[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
   const first = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1, 12);
   const gridStart = new Date(first);
   gridStart.setDate(first.getDate() - first.getDay());
@@ -364,7 +341,7 @@ function renderMonth() {
     if (dayActivities.length > 3) {
       const more = document.createElement("span");
       more.className = "more-label";
-      more.textContent = `+${dayActivities.length - 3} 项`;
+      more.textContent = `+${dayActivities.length - 3} more`;
       day.append(more);
     }
 
@@ -391,7 +368,7 @@ function renderWeek() {
     date.setDate(weekStart.getDate() + index);
     const heading = document.createElement("div");
     heading.className = `week-heading${dateValue(date) === today ? " today" : ""}`;
-    heading.innerHTML = `<span>${["周日", "周一", "周二", "周三", "周四", "周五", "周六"][index]}</span><strong>${date.getDate()}</strong>`;
+    heading.innerHTML = `<span>${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][index]}</span><strong>${date.getDate()}</strong>`;
     elements.weekHeader.append(heading);
 
     const column = document.createElement("div");
@@ -399,7 +376,7 @@ function renderWeek() {
     visible.filter((activity) => activityCovers(activity, date)).forEach((activity) => {
       const button = createEventButton(activity, "week-event");
       button.innerHTML = `${escapeHtml(button.textContent)}`
-        + `<span>${escapeHtml(activity.time || "时间待确认")} · ${escapeHtml(activity.location || "场地待确认")}</span>`;
+        + `<span>${escapeHtml(activity.time || "Time TBD")}</span>`;
       column.append(button);
     });
     column.addEventListener("click", () => {
@@ -415,7 +392,7 @@ function renderList() {
   elements.listBody.innerHTML = "";
 
   if (!visible.length) {
-    elements.listBody.innerHTML = '<tr><td colspan="9" class="empty-state">没有符合条件的活动</td></tr>';
+    elements.listBody.innerHTML = '<tr><td colspan="7" class="empty-state">No activities found</td></tr>';
     return;
   }
 
@@ -432,8 +409,6 @@ function renderList() {
       <td>${escapeHtml(activity.topic || "—")}</td>
       <td>${escapeHtml(range)}</td>
       <td>${escapeHtml(activity.time || "—")}</td>
-      <td>${activity.cities.map((city) => `<span class="city-badge">${escapeHtml(city)}</span>`).join("")}</td>
-      <td>${escapeHtml(activity.location || "—")}</td>
       <td>${escapeHtml(activity.team)}</td>
     `;
     row.addEventListener("click", () => showDetail(activity.id));
@@ -462,7 +437,7 @@ function setView(view) {
   if (view === "month") renderMonth();
   if (view === "week") renderWeek();
   if (view === "list") {
-    elements.periodTitle.textContent = "全部活动";
+    elements.periodTitle.textContent = "All Activities";
     renderList();
   }
 }
@@ -490,17 +465,13 @@ function openActivityForm(activity, selectedDate = dateValue(new Date())) {
   document.querySelector("#activityStart").value = activity?.startDate || selectedDate;
   document.querySelector("#activityEnd").value = activity?.endDate || selectedDate;
   document.querySelector("#activityTime").value = activity?.time || "";
-  document.querySelector("#activityLocation").value = activity?.location || "";
   document.querySelector("#activityContact").value = activity?.contact || "";
   document.querySelector("#activityCapacity").value = activity?.capacity || "";
   document.querySelector("#activityRegistration").value = activity?.registration || "";
   document.querySelector("#activityLink").value = activity?.link || "";
   document.querySelector("#activityNotes").value = activity?.notes || "";
   document.querySelector("#activityImportant").checked = Boolean(activity?.important);
-  [...document.querySelector("#activityCities").options].forEach((option) => {
-    option.selected = activity ? activity.cities.includes(option.value) : option.value === CITIES[0];
-  });
-  elements.formTitle.textContent = activity ? "编辑活动" : "新建活动";
+  elements.formTitle.textContent = activity ? "Edit Activity" : "New Activity";
   elements.deleteButton.classList.toggle("hidden", !activity);
   elements.activityDialog.showModal();
 }
@@ -516,8 +487,6 @@ function readActivityForm() {
     startDate: document.querySelector("#activityStart").value,
     endDate: document.querySelector("#activityEnd").value,
     time: document.querySelector("#activityTime").value.trim(),
-    location: document.querySelector("#activityLocation").value.trim(),
-    cities: [...document.querySelector("#activityCities").selectedOptions].map((option) => option.value),
     contact: document.querySelector("#activityContact").value.trim(),
     capacity: document.querySelector("#activityCapacity").value,
     registration: document.querySelector("#activityRegistration").value,
@@ -546,15 +515,14 @@ function showDetail(id) {
     </div>
     <div class="detail-meta">
       <span>◷ ${escapeHtml(dateRange)} ${escapeHtml(activity.time || "")}</span>
-      <span>⌖ ${escapeHtml(activity.cities.join("、"))} ${escapeHtml(activity.location || "")}</span>
       <span>◎ ${escapeHtml(activity.team)}</span>
     </div>
-    <div class="detail-section"><h3>规划信息</h3><p>${escapeHtml(activity.quarter || "季度待确认")} · ${escapeHtml(activity.topic || "月度主题待确认")}</p></div>
-    <div class="detail-section"><h3>活动说明</h3><p>${escapeHtml(activity.notes || "暂无说明")}</p></div>
-    <div class="detail-section"><h3>参与信息</h3><p>联系人：${escapeHtml(activity.contact || "待确认")}<br>人数：${escapeHtml(activity.capacity || "不限")}<br>参与方式：${escapeHtml(activity.registration || "待确认")}</p></div>
-    ${registrationUrl ? `<div class="detail-section"><h3>报名链接</h3><p><a href="${escapeHtml(registrationUrl)}" target="_blank" rel="noopener">打开报名页面</a></p></div>` : ""}
+    <div class="detail-section"><h3>Planning</h3><p>${escapeHtml(activity.quarter || "Quarter TBD")} · ${escapeHtml(activity.topic || "Monthly topic TBD")}</p></div>
+    <div class="detail-section"><h3>Notes</h3><p>${escapeHtml(activity.notes || "No notes")}</p></div>
+    <div class="detail-section"><h3>Participation</h3><p>Contact: ${escapeHtml(activity.contact || "TBD")}<br>Capacity: ${escapeHtml(activity.capacity || "Unlimited")}<br>Registration: ${escapeHtml(activity.registration || "TBD")}</p></div>
+    ${registrationUrl ? `<div class="detail-section"><h3>Sign-up Link</h3><p><a href="${escapeHtml(registrationUrl)}" target="_blank" rel="noopener">Open registration page</a></p></div>` : ""}
     <div class="detail-actions">
-      ${elements.editMode.checked ? '<button id="detailEditButton" class="secondary-button" type="button">编辑</button><button id="detailDuplicateButton" class="secondary-button" type="button">复制活动</button>' : ""}
+      ${elements.editMode.checked ? '<button id="detailEditButton" class="secondary-button" type="button">Edit</button><button id="detailDuplicateButton" class="secondary-button" type="button">Duplicate</button>' : ""}
     </div>
   `;
   elements.detailContent.querySelector("[data-close]").addEventListener("click", () => elements.detailDialog.close());
@@ -563,7 +531,7 @@ function showDetail(id) {
     openActivityForm(activity);
   });
   elements.detailContent.querySelector("#detailDuplicateButton")?.addEventListener("click", () => {
-    const duplicate = { ...activity, id: "", title: `${activity.title} - 副本` };
+    const duplicate = { ...activity, id: "", title: `${activity.title} - Copy` };
     elements.detailDialog.close();
     openActivityForm(duplicate);
   });
@@ -579,7 +547,7 @@ function renderLog() {
         <span>${escapeHtml(entry.title)}</span>
       </div>
     `).join("")
-    : '<div class="empty-state">暂无变更记录</div>';
+    : '<div class="empty-state">No changes recorded</div>';
 }
 
 function validateImport(value) {
@@ -587,7 +555,6 @@ function validateImport(value) {
     activity
     && typeof activity.title === "string"
     && typeof activity.category === "string"
-    && Array.isArray(activity.cities)
     && /^\d{4}-\d{2}-\d{2}$/.test(activity.startDate)
     && /^\d{4}-\d{2}-\d{2}$/.test(activity.endDate)
   );
@@ -596,17 +563,13 @@ function validateImport(value) {
 elements.activityForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const activity = readActivityForm();
-  if (!activity.cities.length) {
-    elements.formError.textContent = "请至少选择一个地点。";
-    return;
-  }
   if (activity.endDate < activity.startDate) {
-    elements.formError.textContent = "结束日期不能早于开始日期。";
+    elements.formError.textContent = "End date cannot be earlier than start date.";
     return;
   }
 
   const index = activities.findIndex((item) => item.id === activity.id);
-  const action = index >= 0 ? "更新" : "新增";
+  const action = index >= 0 ? "Updated" : "Added";
   if (index >= 0) activities[index] = activity;
   else activities.push(activity);
   logChange(action, activity.title);
@@ -619,9 +582,9 @@ elements.activityForm.addEventListener("submit", (event) => {
 elements.deleteButton.addEventListener("click", () => {
   const id = document.querySelector("#activityId").value;
   const activity = activities.find((item) => item.id === id);
-  if (!activity || !window.confirm(`确定删除“${activity.title}”吗？`)) return;
+  if (!activity || !window.confirm(`Delete "${activity.title}"?`)) return;
   activities = activities.filter((item) => item.id !== id);
-  logChange("删除", activity.title);
+  logChange("Deleted", activity.title);
   save();
   elements.activityDialog.close();
   render();
@@ -649,7 +612,7 @@ elements.editMode.addEventListener("change", () => {
 document.querySelectorAll(".view-button").forEach((button) => {
   button.addEventListener("click", () => setView(button.dataset.view));
 });
-[elements.categoryFilter, elements.cityFilter, elements.teamFilter, elements.searchInput]
+[elements.categoryFilter, elements.teamFilter, elements.searchInput]
   .forEach((element) => element.addEventListener("input", () => {
     render();
     setView(currentView);
@@ -669,19 +632,19 @@ elements.importInput.addEventListener("change", async () => {
   if (!file) return;
   try {
     const imported = JSON.parse(await file.text());
-    if (!validateImport(imported)) throw new Error("数据格式不符合活动日历要求");
+    if (!validateImport(imported)) throw new Error("The data format is not valid for this activity calendar");
     activities = imported.map((activity) => ({
       ...activity,
       id: activity.id || crypto.randomUUID(),
       team: activity.team || "Other",
       important: Boolean(activity.important)
     }));
-    logChange("导入", `${activities.length} 项活动`);
+    logChange("Imported", `${activities.length} activities`);
     save();
     render();
     setView(currentView);
   } catch (error) {
-    window.alert(`导入失败：${error.message}`);
+    window.alert(`Import failed: ${error.message}`);
   } finally {
     elements.importInput.value = "";
   }
