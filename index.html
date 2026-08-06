@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RE&F Activity Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20260806-2">
+  <link rel="stylesheet" href="styles.css?v=20260806-3">
 </head>
 <body>
   <div class="app-shell">
@@ -106,6 +106,8 @@
                 <tr>
                   <th>活动</th>
                   <th>类型</th>
+                  <th>季度</th>
+                  <th>月度主题</th>
                   <th>日期</th>
                   <th>时间</th>
                   <th>地点</th>
@@ -144,6 +146,20 @@
         <label>
           <span>负责团队 *</span>
           <select id="activityTeam" required></select>
+        </label>
+        <label>
+          <span>季度</span>
+          <select id="activityQuarter">
+            <option value="">待确认</option>
+            <option>FY27 Q1</option>
+            <option>FY27 Q2</option>
+            <option>FY27 Q3</option>
+            <option>FY27 Q4</option>
+          </select>
+        </label>
+        <label>
+          <span>月度主题</span>
+          <input id="activityTopic" maxlength="80">
         </label>
         <label>
           <span>开始日期 *</span>
@@ -224,6 +240,6 @@
     <div id="logContent" class="log-content"></div>
   </dialog>
 
-  <script src="app.js?v=20260806-2"></script>
+  <script src="app.js?v=20260806-3"></script>
 </body>
 </html>

@@ -1,17 +1,16 @@
-const STORAGE_KEY = "ref-activity-hub-v2";
-const LOG_KEY = "ref-activity-hub-log-v2";
+const STORAGE_KEY = "ref-activity-hub-fy27-v1";
+const LOG_KEY = "ref-activity-hub-fy27-log-v1";
 
 const CATEGORIES = [
-  { name: "员工体验", color: "#e14d61", background: "rgba(225,77,97,.13)" },
-  { name: "学习发展", color: "#d98215", background: "rgba(217,130,21,.14)" },
-  { name: "健康关怀", color: "#16a36c", background: "rgba(22,163,108,.13)" },
-  { name: "可持续发展", color: "#0d968b", background: "rgba(13,150,139,.13)" },
-  { name: "社区公益", color: "#c64192", background: "rgba(198,65,146,.13)" },
-  { name: "项目节点", color: "#7257dc", background: "rgba(114,87,220,.13)" }
+  { name: "Pantry", color: "#d98215", background: "rgba(217,130,21,.14)" },
+  { name: "Workplace Engagement", color: "#7257dc", background: "rgba(114,87,220,.13)" },
+  { name: "Wellness", color: "#e14d61", background: "rgba(225,77,97,.13)" },
+  { name: "Sustainability", color: "#0d968b", background: "rgba(13,150,139,.13)" },
+  { name: "Dining", color: "#2563eb", background: "rgba(37,99,235,.13)" }
 ];
 
-const CITIES = ["北京", "上海", "苏州", "深圳", "线上"];
-const CITY_CODES = { 北京: "BJ", 上海: "SH", 苏州: "SZ", 深圳: "SZX", 线上: "OL" };
+const CITIES = ["全地区", "北京", "上海", "苏州", "深圳", "线上"];
+const CITY_CODES = { 全地区: "ALL", 北京: "BJ", 上海: "SH", 苏州: "SZ", 深圳: "SZX", 线上: "OL" };
 const TEAMS = [
   "RE&F Leadership",
   "Workplace Experience",
@@ -40,100 +39,92 @@ function dateValue(date) {
   return local.toISOString().slice(0, 10);
 }
 
-function relativeDate(days) {
-  const date = new Date();
-  date.setHours(12, 0, 0, 0);
-  date.setDate(date.getDate() + days);
-  return dateValue(date);
-}
+const TYPE_TEAM = {
+  Pantry: "Workplace Experience",
+  "Workplace Engagement": "Workplace Experience",
+  Wellness: "Workplace Experience",
+  Sustainability: "Sustainability",
+  Dining: "Facilities Operations"
+};
 
-const SAMPLE_ACTIVITIES = [
-  {
-    id: crypto.randomUUID(),
-    title: "RE&F 月度业务回顾",
-    category: "项目节点",
-    cities: ["北京", "线上"],
-    startDate: relativeDate(2),
-    endDate: relativeDate(2),
-    time: "10:00-11:30",
-    location: "Teams / Beijing Hub",
-    team: "RE&F Leadership",
-    contact: "待确认",
-    capacity: "",
-    registration: "会议邀请",
-    link: "",
-    notes: "回顾关键指标、项目进度、风险及下月重点。",
-    important: true
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "办公空间安全培训",
-    category: "学习发展",
-    cities: ["上海"],
-    startDate: relativeDate(5),
-    endDate: relativeDate(5),
-    time: "14:00-15:00",
-    location: "Shanghai Campus",
-    team: "Facilities Operations",
-    contact: "待确认",
-    capacity: "60",
-    registration: "报名链接",
-    link: "",
-    notes: "办公空间安全、应急响应与事故上报流程。",
-    important: false
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "RE&F 员工开放日",
-    category: "员工体验",
-    cities: ["苏州"],
-    startDate: relativeDate(10),
-    endDate: relativeDate(10),
-    time: "13:30-16:30",
-    location: "Suzhou Campus",
-    team: "Workplace Experience",
-    contact: "待确认",
-    capacity: "120",
-    registration: "现场参与",
-    link: "",
-    notes: "跨团队交流、项目成果展示和办公体验活动。",
-    important: false
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "新办公区阶段性交付",
-    category: "项目节点",
-    cities: ["深圳"],
-    startDate: relativeDate(17),
-    endDate: relativeDate(18),
-    time: "09:30-17:00",
-    location: "Shenzhen New Office",
-    team: "Project Management",
-    contact: "待确认",
-    capacity: "",
-    registration: "会议邀请",
-    link: "",
-    notes: "现场验收、问题记录及交付确认。",
-    important: true
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "绿色办公倡议分享",
-    category: "可持续发展",
-    cities: ["线上"],
-    startDate: relativeDate(24),
-    endDate: relativeDate(24),
-    time: "12:00-13:00",
-    location: "Teams",
-    team: "Sustainability",
-    contact: "待确认",
-    capacity: "",
-    registration: "Teams Channel",
-    link: "",
-    notes: "分享节能、减废和员工参与计划。",
-    important: false
-  }
+const FY27_ROWS = [
+  ["FY27 Q1", "Summer Vibe", "2026-07-03", "Opening event", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-07-07", "Minor Heat Solar Term Free-Flow Sour Plum Drink", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-07-10", "Osmanthus Lotus Root DIY Workshop", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-07-01", "Ice-cream Month", "Pantry", "2026-07-31"],
+  ["FY27 Q1", "Summer Vibe", "2026-07-23", "Summer Heat Cooling Set Meal", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-07-28", "Gym open class", "Wellness"],
+  ["FY27 Q1", "Summer Vibe", "2026-08-08", "August 8 National Fitness Day – Burn Calories, Redeem Rewards", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-08-19", "Qixi Festival Fruit & Flower Basket DIY Workshop", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-08-23", "End of Summer Heat Cooling Set Meal", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-08-15", "Summer Vacation Parent-Child Baking Workshop", "Dining"],
+  ["FY27 Q1", "Summer Vibe", "2026-08-03", "Office Detox Program", "Sustainability", "2026-08-28"],
+  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-25", "Mid-Autumn Festival", "Pantry"],
+  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-07", "GYM Camp", "Wellness", "2026-09-11"],
+  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-14", "Dining Survey", "Dining", "2026-09-18"],
+  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-24", "Mid-Autumn Garden Party (Games & Quiz Challenges)", "Dining"],
+  ["FY27 Q1", "Mid-Autumn Festival", "2026-09-22", "Mooncake DIY Workshop", "Dining"],
+  ["FY27 Q2", "Halloween", "2026-10-30", "Restaurant Halloween Parade (Halloween-Themed Meals & NPC Treasure Hunt Puzzle Game)", "Dining"],
+  ["FY27 Q2", "Halloween", "2026-10-31", "Halloween Pumpkin Carving Workshop", "Dining"],
+  ["FY27 Q2", "Thanksgiving", "2026-11-23", "Thanksgiving Pantry F&B Expeiences", "Pantry", "2026-11-27"],
+  ["FY27 Q2", "Thanksgiving", "2026-11-25", "Give Back with the Restaurant: Gratitude Meal Donation Program", "Dining"],
+  ["FY27 Q2", "Thanksgiving", "2026-11-26", "Thanksgiving Turkey Set Meal (Western Restaurant)", "Dining"],
+  ["FY27 Q2", "Thanksgiving", "2026-11-24", "Thanksgiving Pumpkin Pie DIY Workshop", "Dining"],
+  ["FY27 Q2", "Thanksgiving", "2026-11-11", "11.11 Restaurant Surprise Discount – “Half Price on Anything with 1”", "Dining"],
+  ["FY27 Q2", "Thanksgiving", "2026-11-02", "Office Detox Program", "Sustainability", "2026-11-27"],
+  ["FY27 Q2", "Christmas", "2026-12-25", "Christmas", "Workplace Engagement"],
+  ["FY27 Q2", "Christmas", "2026-12-21", "Christmas F&B Experiences", "Pantry", "2026-12-25"],
+  ["FY27 Q2", "Christmas", "2026-12-21", "Christmas Carnival Week", "Dining", "2026-12-25"],
+  ["FY27 Q2", "Christmas", "2026-12-01", "Christmas Wish Box – Santa Claus Will Randomly Pick and Fulfill Wishes", "Dining", "2026-12-18"],
+  ["FY27 Q2", "Christmas", "2026-12-18", "Gingerbread Man DIY Workshop", "Dining"],
+  ["FY27 Q3", "New Year", "2027-01-29", "Lunar New Year", "Workplace Engagement"],
+  ["FY27 Q3", "New Year", "2027-01-08", "Interactive Installation – “What Should I Eat Today?”", "Dining", "2027-01-29"],
+  ["FY27 Q3", "New Year", "2027-01-15", "New Year Set Meal", "Dining"],
+  ["FY27 Q3", "New Year", "2027-01-16", "Laba Festival Workshop", "Dining"],
+  ["FY27 Q3", "Chinese New Year", "2027-02-01", "Office Detox Program", "Sustainability", "2027-02-26"],
+  ["FY27 Q3", "Chinese New Year", "2027-02-22", "Gym Marathon", "Wellness", "2027-02-26"],
+  ["FY27 Q3", "Chinese New Year", "2027-02-05", "Chinese New Year Celebration", "Dining"],
+  ["FY27 Q3", "Chinese New Year", "2027-02-01", "Lunar New Year F&B Experiences", "Pantry", "2027-02-05"],
+  ["FY27 Q3", "International Women's Day", "2027-03-01", "Dining Survey", "Dining", "2027-03-05"],
+  ["FY27 Q3", "International Women's Day", "2027-03-08", "Tablecloth Graffiti – Leave Her a Message", "Dining"],
+  ["FY27 Q3", "International Women's Day", "2027-03-08", "Restaurant “Women's Day Repair Factory”", "Dining"],
+  ["FY27 Q3", "International Women's Day", "2027-03-01", "Simone de Beauvoir Themed Interactive Wall", "Dining", "2027-03-12"],
+  ["FY27 Q3", "International Women's Day", "2027-03-08", "International Women’s Day Special Set Meal", "Dining"],
+  ["FY27 Q4", "Earth Month", "2027-04-12", "Book-for-Veggies Exchange Program", "Dining", "2027-04-16"],
+  ["FY27 Q4", "Earth Month", "2027-04-22", "Earth Day Special Drink – Free with Your Own Cup", "Dining"],
+  ["FY27 Q4", "Earth Month", "2027-04-05", "Qing Ming", "Pantry"],
+  ["FY27 Q4", "Earth Month", "2027-04-01", "Earth Month Program", "Pantry", "2027-04-30"],
+  ["FY27 Q4", "Earth Month", "2027-04-01", "Earth Month", "Sustainability", "2027-04-30"],
+  ["FY27 Q4", "Earth Month", "2027-04-05", "Office Detox Program", "Sustainability", "2027-04-30"],
+  ["FY27 Q4", "Earth Month", "2027-04-22", "Zero-Waste Workshop", "Dining"],
+  ["FY27 Q4", "Spring Vibe", "2027-05-09", "Mother’s Day Set Meal", "Dining"],
+  ["FY27 Q4", "Spring Vibe", "2027-05-20", "520 Workshop", "Dining"],
+  ["FY27 Q4", "Dragon Boat", "2027-06-09", "Dragon Boat Festival Rice Dumpling DIY Workshop", "Dining"],
+  ["FY27 Q4", "Dragon Boat", "2027-06-01", "Children’s Day Set Meal", "Dining"],
+  ["FY27 Q4", "Dragon Boat", "2027-06-21", "Summer Solstice Cooling Special Drinks", "Dining"],
+  ["FY27 Q4", "Dragon Boat", "2027-06-18", "618 Super Value Mystery Meal Box", "Dining"],
+  ["FY27 Q4", "Dragon Boat", "2027-06-09", "Dragon Boat Festival", "Pantry"]
 ];
+
+const SAMPLE_ACTIVITIES = FY27_ROWS.map(([quarter, topic, startDate, title, category, endDate = startDate]) => ({
+  id: crypto.randomUUID(),
+  title,
+  category,
+  quarter,
+  topic,
+  cities: ["全地区"],
+  startDate,
+  endDate,
+  time: "",
+  location: "待确认",
+  team: TYPE_TEAM[category],
+  contact: "待确认",
+  capacity: "",
+  registration: "",
+  link: "",
+  notes: `${quarter} · ${topic}`,
+  important: category === "Workplace Engagement"
+}));
 
 let activities = loadJson(STORAGE_KEY, SAMPLE_ACTIVITIES);
 let logs = loadJson(LOG_KEY, []);
@@ -424,7 +415,7 @@ function renderList() {
   elements.listBody.innerHTML = "";
 
   if (!visible.length) {
-    elements.listBody.innerHTML = '<tr><td colspan="7" class="empty-state">没有符合条件的活动</td></tr>';
+    elements.listBody.innerHTML = '<tr><td colspan="9" class="empty-state">没有符合条件的活动</td></tr>';
     return;
   }
 
@@ -437,6 +428,8 @@ function renderList() {
     row.innerHTML = `
       <td><strong>${escapeHtml(activity.title)}${activity.important ? " ★" : ""}</strong></td>
       <td><span class="category-badge" style="color:${category.color};background:${category.background}">${escapeHtml(activity.category)}</span></td>
+      <td>${escapeHtml(activity.quarter || "—")}</td>
+      <td>${escapeHtml(activity.topic || "—")}</td>
       <td>${escapeHtml(range)}</td>
       <td>${escapeHtml(activity.time || "—")}</td>
       <td>${activity.cities.map((city) => `<span class="city-badge">${escapeHtml(city)}</span>`).join("")}</td>
@@ -492,6 +485,8 @@ function openActivityForm(activity, selectedDate = dateValue(new Date())) {
   document.querySelector("#activityTitle").value = activity?.title || "";
   document.querySelector("#activityCategory").value = activity?.category || CATEGORIES[0].name;
   document.querySelector("#activityTeam").value = activity?.team || TEAMS[0];
+  document.querySelector("#activityQuarter").value = activity?.quarter || "";
+  document.querySelector("#activityTopic").value = activity?.topic || "";
   document.querySelector("#activityStart").value = activity?.startDate || selectedDate;
   document.querySelector("#activityEnd").value = activity?.endDate || selectedDate;
   document.querySelector("#activityTime").value = activity?.time || "";
@@ -516,6 +511,8 @@ function readActivityForm() {
     title: document.querySelector("#activityTitle").value.trim(),
     category: document.querySelector("#activityCategory").value,
     team: document.querySelector("#activityTeam").value,
+    quarter: document.querySelector("#activityQuarter").value,
+    topic: document.querySelector("#activityTopic").value.trim(),
     startDate: document.querySelector("#activityStart").value,
     endDate: document.querySelector("#activityEnd").value,
     time: document.querySelector("#activityTime").value.trim(),
@@ -552,6 +549,7 @@ function showDetail(id) {
       <span>⌖ ${escapeHtml(activity.cities.join("、"))} ${escapeHtml(activity.location || "")}</span>
       <span>◎ ${escapeHtml(activity.team)}</span>
     </div>
+    <div class="detail-section"><h3>规划信息</h3><p>${escapeHtml(activity.quarter || "季度待确认")} · ${escapeHtml(activity.topic || "月度主题待确认")}</p></div>
     <div class="detail-section"><h3>活动说明</h3><p>${escapeHtml(activity.notes || "暂无说明")}</p></div>
     <div class="detail-section"><h3>参与信息</h3><p>联系人：${escapeHtml(activity.contact || "待确认")}<br>人数：${escapeHtml(activity.capacity || "不限")}<br>参与方式：${escapeHtml(activity.registration || "待确认")}</p></div>
     ${registrationUrl ? `<div class="detail-section"><h3>报名链接</h3><p><a href="${escapeHtml(registrationUrl)}" target="_blank" rel="noopener">打开报名页面</a></p></div>` : ""}
